@@ -1,0 +1,29 @@
+# Dear Diary (Daily Log PWA)
+
+Owner: Luiz (nói tiếng Việt, trả lời tiếng Việt, ngắn gọn).
+
+## What this is
+Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem theo ngày. Chạy như PWA trên iPhone và Android.
+- Static files: `index.html` (toàn bộ UI + JS), `manifest.webmanifest`, `sw.js`, icon PNG.
+- Host: GitHub Pages (`main`, root) tại https://zuilopez.github.io/dear-diary/
+- Dữ liệu: Google Sheet qua Apps Script Web app. Link script và secret nhập trên máy ở màn Setup. KHÔNG bao giờ ghi link script, secret hay id Sheet vào repo này (repo công khai). Chi tiết riêng tư nằm trong doc của Project "Dear Diary".
+
+## Quy tắc làm việc
+- Yêu cầu mơ hồ: nêu cách mình hiểu và hỏi Luiz chốt trước khi làm. Không tự thêm tính năng, không đổi phần anh ấy chưa nhắc.
+- Luiz thường nhắn ngắn. Hỏi lại ngắn, đừng viết dài.
+- Không xoá file của Luiz. Báo sau mỗi thay đổi: file nào thêm hoặc sửa, ở đâu.
+- Push lên `main` làm Pages tự dựng lại (1-2 phút). Sau khi sửa, kiểm tra cú pháp JS và thử logic với endpoint giả (Playwright) trước khi push.
+
+## Giao diện (kiểu Swiss, đã chốt)
+- Font Google Sans Flex (weight 100-700). Không dùng Poppins. Theme Light / Grey / Dark.
+- Mobile: menu trái (mỗi cụm một hàng, các lựa chọn chia bằng `/`), logo "DAILY LOG" phải.
+- Đầu mục ngày: thứ và ngày cùng cỡ, cùng baseline, "N ENTRIES" nhỏ ngay cạnh. Không đánh số 1/3, 2/3 trong từng log.
+- Mỗi entry: giờ, nội dung, đường kẻ, tag, rồi khoảng trống lớn.
+- Ô nhập: không gradient, có đường kẻ dưới; "ENTER ↵ TO SAVE" cùng baseline với dòng nhập, sát mép phải. Ô nhập, cụm tag và content thẳng mép trái.
+- Line on/off: một nút, bấm một lần là đổi. Khi bật, đường ngăn giữa phần nhập và log đậm hơn các line thường.
+- Cụm tag: chọn nhiều, lọc AND, bấm lần nữa để bỏ, tag đã chọn gắn vào entry mới.
+- Desktop (chỉ có ở demo artifact, chưa ở PWA): lưới 7 cột đều nhau; time cột 1, content cột 3-6, tag và entries cột 7 căn phải.
+
+## Giới hạn môi trường Claude
+- Không truy cập được `script.google.com` và `github.io` từ sandbox: không tự thử endpoint hay trang Pages được, nhờ Luiz thử.
+- Không tạo repo mới hay bật Pages qua API được. Push vào repo đã có thì được.
