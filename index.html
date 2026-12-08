@@ -284,7 +284,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.04</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.05</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl">'+
   tagList().map(function(t){return '<button class="'+(S.sel[t]?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
@@ -386,6 +386,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
  function draw(now){var t=now/1000,x,y,i,v,o=(isPc()?SET_PC:SET)[S.bg===2?2:1],G=o.g,sc=o.sc,blocky=sty==='block',grows=sty==='ink',life=grows?2200:1200,src;c.clearRect(0,0,W,H);
   pts=pts.filter(function(p){return now-p.t<life});
   if(S.bg===2){src=pts;if(!src.length)return}else{wander(t,now,life);src=ap[0].concat(ap[1])}
+  /* trail points closer than 45px add nothing visible: skip them. Dots are then filled in one go per opacity step */
+  var th=[],j,l=null,B=[],Q=20;for(j=src.length-1;j>=0;j--)if(!l||Math.hypot(src[j].x-l.x,src[j].y-l.y)>45){l=src[j];th.push(l)}src=th;
   c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--tx').trim();var AL=isPc()?ALPHA_PC:ALPHA,A=AL[S.th]||AL.grey;
   for(y=G/2;y<H;y+=G)for(x=G/2;x<W;x+=G){var gx=x/18,gy=y/18;v=0;
    var wob=blocky?1:.55+noise(gx/4,gy/4,t*.8)*.9,on=!blocky||noise(Math.floor(gx/(5*sc))*.9,Math.floor(gy/(3*sc))*.9,t*1.6)>.45;
@@ -393,9 +395,11 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
     if(grows)q=(1-d/((50+age*260)*sc))*(1-age)*1.6;else q=(1-d/((blocky?220:170)*sc))*(1-age)*(blocky?1.5:1.3);
     if(q>v)v=q}
    v=Math.min(1,v);
-   if(v<.04)continue;c.globalAlpha=A*v;c.beginPath();c.arc(x,y,.6+v*(o.r-.6),0,6.2832);c.fill()}
+   if(v<.04)continue;var s=Math.ceil(v*Q);(B[s]||(B[s]=[])).push(x,y,.6+v*(o.r-.6))}
+  B.forEach(function(a,s){var i,r;c.globalAlpha=A*s/Q;c.beginPath();for(i=0;i<a.length;i+=3){r=a[i+2];c.moveTo(a[i]+r,a[i+1]);c.arc(a[i],a[i+1],r,0,6.2832)}c.fill()});
   c.globalAlpha=1}
- function loop(now){if(now-last>45){last=now;draw(still&&S.bg!==2?0:now)}requestAnimationFrame(loop)}
+ /* web runs up to 60 frames a second; phones stay lighter on the battery */
+ function loop(now){if(now-last>(isPc()?14:45)){last=now;draw(still&&S.bg!==2?0:now)}requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
 })();
 render();if(S.cfg)flush().then(load);
