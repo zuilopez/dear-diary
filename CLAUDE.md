@@ -5,6 +5,7 @@ Owner: Luiz (nói tiếng Việt, trả lời tiếng Việt, ngắn gọn).
 ## What this is
 Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem theo ngày. Chạy như PWA trên iPhone và Android.
 - Static files: `index.html` (toàn bộ UI + JS), `manifest.webmanifest`, `sw.js`, icon PNG.
+- `apps-script.gs`: bản script của Google Sheet (SECRET là chỗ giữ chỗ). Luiz tự dán vào Apps Script và deploy; app chỉ cho sửa tag khi script trả `v: 2`.
 - `demo.html`: trang công khai để chia sẻ, bản chụp app v1.00 với dữ liệu mẫu trong bộ nhớ (không đọc Sheet, không lưu gì). Không tự cập nhật khi app đổi.
 - Host: GitHub Pages (`main`, root) tại https://zuilopez.github.io/dear-diary/
 - Dữ liệu: Google Sheet qua Apps Script Web app. Link script và secret nhập trên máy ở màn Setup. KHÔNG bao giờ ghi link script, secret hay id Sheet vào repo này (repo công khai). Chi tiết riêng tư nằm trong doc của Project "Dear Diary".
@@ -27,6 +28,8 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Log: thứ cột 1, ngày cột 4 (32px, ngày weight 200), "N entries" cột 9 lệch xuống 4px; time cột 1, content cột 4-8 (14px), tag cột 9 căn phải (12px).
 - Tag trên PC (từ v1.01): tất cả mờ; chọn tag nào thì lọc log và tag đó sáng lên cả dưới ô nhập lẫn trong log; tag mới chưa có log nào thì không lọc. Điện thoại: tag ở ô nhập rõ, tag trong log mờ. Tag đang chọn gạch chân. Lọc nhiều tag (AND).
 - Nền chấm: Dots 1 (hai điểm tự di chuyển; mật độ 6.5, chấm to 6.5px, vùng loang 310%) và Dots 2 (theo chuột; mật độ 5.5, to 5px). 3 kiểu loang (mềm, khối, lan rộng) xoay vòng mỗi lần load. Độ rõ: light .14, grey .09, dark .18. Chú thích auto/mouse chỉ hiện khi hover. PC (từ v1.01): Dots 1 mật độ 11, to 5.5px, loang 250%; Dots 2 mật độ 9, to 5px; dark .25. Số ở trên là cho điện thoại.
+- Sửa tag (từ v1.03): bấm tag hoặc "+ tag" của một log (web bấm cả vào nội dung), chọn rồi Done. Web: rê vào hiện "click to edit tags". Sửa lúc mất mạng được xếp hàng (`dl_edits`) rồi gửi sau.
+- Web (từ v1.03): Ctrl F / ⌘F nhảy lên ô search.
 - Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude
