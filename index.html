@@ -91,7 +91,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .reveal{animation:drop .35s ease-out both}
 @media (prefers-reduced-motion:reduce){.reveal{animation:none}}
 .gv canvas{display:block;width:100%;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:340px;touch-action:none;cursor:grab}
-.cap{font-size:12px;color:var(--mut);min-height:36px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gv{display:grid;grid-template-columns:minmax(0,1fr);margin-top:28px}
+.cap{justify-self:center;max-width:520px;text-align:center;font-size:14px;line-height:1.4;min-height:40px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;font-size:11px;color:var(--mut)}
+.lg div{display:grid;grid-template-columns:20px auto;align-items:center;margin:10px 0}
+.lg i{justify-self:center;border-radius:50%;background:var(--tx);width:12px;height:12px}
+.lg i.s{width:6px;height:6px;background:var(--mut)}
+.lg i.l{width:16px;height:1px;border-radius:0;background:var(--lt)}
+.B:not(.pc) .gv canvas{height:calc(100vh - 290px);height:calc(100dvh - 290px)}
+.pc .gv{grid-template-columns:200px minmax(0,1fr) 200px;column-gap:16px}
+.pc .cap{grid-column:2;grid-row:1}
+.pc .gv canvas{grid-column:2;grid-row:2}
+.pc .lg{grid-column:3;grid-row:2;align-self:center;justify-self:start;display:block;padding:0 12px}
+/* Log off: the status line sits at the bottom of the screen */
+.foot.pin{position:fixed;left:max(16px,calc(50% - 264px));bottom:calc(16px + env(safe-area-inset-bottom));margin:0}
+.pc .foot.pin{left:22px}
 @media (max-width:640px){.top .mb{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -166,7 +180,7 @@ function render(keep){
  apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches&&!S.mob?' pc':'');
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var o='<div class="top lab"><div class="logo">Daily log</div><div class="m vw">'+vm([['log','Logging'],['graph','Graph']],S.view,'data-vw')+'</div><div class="m th">'+vm([['light','Light'],['grey','Grey'],['dark','Dark']],S.th,'data-th')+'</div><div class="m ln"><button class="'+(S.lines?'sel':'off')+'" id="ln">Line '+(S.lines?'on':'off')+'</button></div><div class="m dy"><button class="'+(S.diary?'sel':'off')+'" id="dy">Log '+(S.diary?'on':'off')+'</button></div><div class="m mb"><button class="'+(S.mob?'sel':'off')+'" id="mb">Mobile '+(S.mob?'on':'off')+'</button></div></div>';
- if(S.view==='graph'){o+='<div class="gv"><canvas id="gc" aria-label="Tag graph"></canvas><div class="cap" id="gcap">tap a tag to filter · drag · scroll or pinch to zoom</div></div>'}else{
+ if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl">'+
   tagList().map(function(t){return '<button class="'+(S.sel[t]?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
   '<input class="ti" id="ni" placeholder="+ new tag" maxlength="24" aria-label="New tag" autocapitalize="off"></div></div></div>'+(S.diary?'<div class="dv"></div>':'');
@@ -178,11 +192,19 @@ function render(keep){
   o+='</section>'});
  }
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length?S.pend.length+' pending':'synced'));
- o+='<div class="foot lab"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div>';
+ o+='<div class="foot lab'+(!S.diary&&S.view!=='graph'?' pin':'')+'"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div>';
  app.innerHTML=o;var q=document.getElementById('q');if(q){grow(q);if(keep)q.focus()}place();reveal();
  var gc=document.getElementById('gc');if(gc)graph(gc,document.getElementById('gcap'),allRows(),function(t){S.sel={};S.sel[t]=1;S.view='log';S.diary=true;sv('dl_diary',true);render()})}
 /* turning Log on: day headers and entries drop in one after another, top first */
 function reveal(){if(!S.anim)return;S.anim=false;[].forEach.call(document.querySelectorAll('.day .hd,.day .e'),function(el,i){el.classList.add('reveal');el.style.animationDelay=Math.min(i*90,1800)+'ms'})}
+/* Log on/off: the input line glides instead of jumping; entries drop out downwards and fold back up */
+function glide(from){var w=document.querySelector('.inw');if(!w||from==null||!w.animate)return;var d=from-w.getBoundingClientRect().top;if(d)w.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:400,easing:'ease-in-out'})}
+function toggleLog(){if(S.folding)return;var still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function swap(){var w=document.querySelector('.inw'),from=w?w.getBoundingClientRect().top:null;S.folding=false;S.diary=!S.diary;S.anim=S.diary;sv('dl_diary',S.diary);render();if(!still)glide(from)}
+ var els=[].slice.call(document.querySelectorAll('.day .hd,.day .e')).reverse();
+ if(!S.diary||still||!els.length||!els[0].animate){swap();return}
+ S.folding=true;var last=0;els.forEach(function(el,i){var wait=Math.min(i*60,600);last=Math.max(last,wait);el.classList.remove('reveal');el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],{duration:250,delay:wait,easing:'ease-in',fill:'forwards'})});
+ setTimeout(swap,last+260)}
 function grow(q){var e=!q.value;if(e)q.value=q.placeholder;q.style.height='auto';q.style.height=q.scrollHeight+'px';if(e)q.value=''}
 /* diary off: the input line sits in the middle of the screen height */
 function place(){var w=document.querySelector('.inw');if(!w)return;w.style.marginTop='';if(S.diary)return;w.style.marginTop='0px';
@@ -216,7 +238,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-vw],
  if(t.dataset.vw){S.view=t.dataset.vw;render();return}
  if(t.id==='add'){save();return}
  if(t.id==='ln'){S.lines=!S.lines;sv('dl_ln',S.lines);render();return}
- if(t.id==='dy'){S.diary=!S.diary;S.anim=S.diary;sv('dl_diary',S.diary);render();return}
+ if(t.id==='dy'){toggleLog();return}
  if(t.id==='mb'){S.mob=!S.mob;sv('dl_mob',S.mob);render();return}
  if(t.id==='rl'){flush().then(load);return}
  if(t.id==='setup'){S.setup=true;render();return}
