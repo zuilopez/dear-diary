@@ -16,12 +16,13 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 
 ## Giao diện (kiểu Swiss, v1 chốt 2026-12-08)
 - Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line mặc định off.
-- Menu LUÔN ở đáy màn hình (cả PC và điện thoại), log mờ dần (gradient) vào menu. Dòng trạng thái nằm dưới menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện "v1" ở menu.
-- PC (≥641px, Mobile off): lưới 9 cột. Menu: Daily log/version cột 1; Logging/Graph cột 3; Log on/off cột 4; Light/Grey/Dark cột 6; Line, Dots, Mobile cột 7. synced cột 1 căn phải.
+- Menu LUÔN ở đáy màn hình (cả PC và điện thoại), sát mép dưới, log mờ dần (gradient) vào menu. Trạng thái đồng bộ là một mục trong menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện "v1" ở menu.
+- PC (≥641px, Mobile off): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d10; synced c2 d10; Logging c3 d6; Graph c3 d7; Log on/off c4 d8; Light c6 d6; Grey c6 d7; Dark c6 d9; Dots 1 c6 d10 phải; Dots 2 c7 d9; Mobile c9 d9 phải; Line c9 d10 phải.
+- Search: cột 1, ngang ô nhập nhưng kéo lên sát đầu trang (-84px); điện thoại nằm trên ô nhập. Lọc log theo chữ, không phân biệt dấu.
 - Ô nhập cột 4 đến hết, chữ 32 (điện thoại 24), nằm sát trên và KHÔNG di chuyển khi bật/tắt Log. Log sổ từ dưới đó xuống, tắt thì thu lên.
 - Log: thứ cột 1, ngày cột 4 (32px, ngày weight 200), "N entries" cột 9 lệch xuống 4px; time cột 1, content cột 4-8 (14px), tag cột 9 căn phải (12px).
 - Tag ở ô nhập hiện rõ, tag đang chọn gạch chân; tag trong log mờ. Lọc nhiều tag (AND).
-- Nền chấm: "Dots auto" (noise trôi + mảng reveal) hoặc "Dots mouse" (loang mềm theo con trỏ). Độ đậm: dark .32, light .5, grey .62.
+- Nền chấm: Dots 1 (hai điểm tự di chuyển; mật độ 6.5, chấm to 6.5px, vùng loang 310%) và Dots 2 (theo chuột; mật độ 5.5, to 5px). 3 kiểu loang (mềm, khối, lan rộng) xoay vòng mỗi lần load. Độ rõ: light .14, grey .09, dark .18. Chú thích auto/mouse chỉ hiện khi hover.
 - Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude
