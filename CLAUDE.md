@@ -16,7 +16,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 
 ## Giao diện (kiểu Swiss, v1 chốt 2026-12-08)
 - Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line mặc định off.
-- Menu LUÔN ở đáy màn hình (cả PC và điện thoại), sát mép dưới, log mờ dần (gradient) vào menu. Trạng thái đồng bộ là một mục trong menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện "v1" ở menu.
+- Menu LUÔN ở đáy màn hình (cả PC và điện thoại), sát mép dưới, log mờ dần (gradient) vào menu. Trạng thái đồng bộ là một mục trong menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện số bản ở menu, bắt đầu "v1.00"; mỗi lần sửa app tăng 0.01 (v1.01, v1.02...).
 - PC (≥641px, Mobile off): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d10; synced c2 d10; Logging c3 d6; Graph c3 d7; Log on/off c4 d8; Light c6 d6; Grey c6 d7; Dark c6 d9; Dots 1 c6 d10 phải; Dots 2 c7 d9; Mobile c9 d9 phải; Line c9 d10 phải.
 - Search: cột 1, ngang ô nhập nhưng kéo lên sát đầu trang (-84px); điện thoại nằm trên ô nhập. Lọc log theo chữ, không phân biệt dấu.
 - Ô nhập cột 4 đến hết, chữ 32 (điện thoại 24), nằm sát trên và KHÔNG di chuyển khi bật/tắt Log. Log sổ từ dưới đó xuống, tắt thì thu lên.
