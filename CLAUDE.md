@@ -14,19 +14,15 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Không xoá file của Luiz. Báo sau mỗi thay đổi: file nào thêm hoặc sửa, ở đâu.
 - Push lên `main` làm Pages tự dựng lại (1-2 phút). Sau khi sửa, kiểm tra cú pháp JS và thử logic với endpoint giả (Playwright) trước khi push.
 
-## Giao diện (kiểu Swiss, đã chốt)
-- Font Google Sans Flex (weight 100-700). Không dùng Poppins. Theme Light / Grey / Dark.
-- Mobile: menu trái (mỗi cụm một hàng, các lựa chọn chia bằng `/`), logo "DAILY LOG" phải.
-- Đầu mục ngày: thứ và ngày cùng cỡ, cùng baseline, "N ENTRIES" nhỏ ngay cạnh. Không đánh số 1/3, 2/3 trong từng log.
-- Mỗi entry: giờ, nội dung, đường kẻ, tag, rồi khoảng trống lớn.
-- Ô nhập: không gradient, có đường kẻ dưới; "ENTER ↵ TO SAVE" cùng baseline với dòng nhập, sát mép phải. Ô nhập, cụm tag và content thẳng mép trái.
-- Line on/off: một nút, bấm một lần là đổi. Khi bật, đường ngăn giữa phần nhập và log đậm hơn các line thường.
-- Cụm tag: chọn nhiều, lọc AND, bấm lần nữa để bỏ, tag đã chọn gắn vào entry mới.
-- PC web (màn ≥641px, khi Mobile off): rộng hết trang, lưới 6 cột; time cột 1, content từ cột 3, tag và entries cột 6 căn phải. Cỡ chữ: menu/time/tag 12, thứ+ngày 32 (ngày weight 200), content 14, ô nhập 48. Không có đường ngăn giữa ô nhập và log. Còn đang chốt tiếp trên demo artifact.
-- Nút "Mobile on/off" đổi giao diện trên PC (ẩn trên điện thoại). Nút "Log on/off" ẩn/hiện log (bật thì các dòng xổ dần từ trên xuống, tắt thì thu ngược lên, ô nhập lướt chứ không nhảy); khi ẩn, ô nhập nằm giữa trang theo chiều cao và dòng trạng thái ghim ở đáy màn hình.
-- Footer chỉ có dòng trạng thái (bấm để đồng bộ); "Connection" chỉ hiện khi offline.
-- Logging / Graph: Graph là sơ đồ kiểu Obsidian (entry và tag là chấm, kéo, zoom, bấm tag để lọc). Nội dung chấm hiện ở giữa phía trên graph; chú thích ở panel phải (điện thoại: dưới graph); không có dòng hướng dẫn. PC: Logging / Graph ở cột 3; vị trí nút Log đang để tạm góc phải, chốt trên demo.
-- Đường kẻ dưới ô nhập luôn hiện, không phụ thuộc Line on/off. Câu gợi ý trong ô nhập đổi ngẫu nhiên.
+## Giao diện (kiểu Swiss, v1 chốt 2026-12-08)
+- Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line mặc định off.
+- Menu LUÔN ở đáy màn hình (cả PC và điện thoại), log mờ dần (gradient) vào menu. Dòng trạng thái nằm dưới menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện "v1" ở menu.
+- PC (≥641px, Mobile off): lưới 9 cột. Menu: Daily log/version cột 1; Logging/Graph cột 3; Log on/off cột 4; Light/Grey/Dark cột 6; Line, Dots, Mobile cột 7. synced cột 1 căn phải.
+- Ô nhập cột 4 đến hết, chữ 32 (điện thoại 24), nằm sát trên và KHÔNG di chuyển khi bật/tắt Log. Log sổ từ dưới đó xuống, tắt thì thu lên.
+- Log: thứ cột 1, ngày cột 4 (32px, ngày weight 200), "N entries" cột 9 lệch xuống 4px; time cột 1, content cột 4-8 (14px), tag cột 9 căn phải (12px).
+- Tag ở ô nhập hiện rõ, tag đang chọn gạch chân; tag trong log mờ. Lọc nhiều tag (AND).
+- Nền chấm: "Dots auto" (noise trôi + mảng reveal) hoặc "Dots mouse" (loang mềm theo con trỏ). Độ đậm: dark .32, light .5, grey .62.
+- Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude
 - Không truy cập được `script.google.com` và `github.io` từ sandbox: không tự thử endpoint hay trang Pages được, nhờ Luiz thử.
