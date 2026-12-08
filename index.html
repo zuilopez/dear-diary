@@ -151,6 +151,8 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .cnt{grid-column:9;position:relative;top:4px}
 .pc .ct{grid-column:4 / 9}
 .pc .tg{grid-column:9}
+/* PC: all tags faded; a picked tag lights up under the input and in the log */
+.pc .inw .cl button{color:var(--mut)}.pc .inw .cl button.on,.pc .tg span.on{color:var(--tx)}
 .B .gv canvas,.B:not(.pc) .gv canvas{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:260px}
 </style></head><body>
 <canvas id="bgfx" aria-hidden="true"></canvas>
@@ -169,7 +171,9 @@ var DOW=['sunday','monday','tuesday','wednesday','thursday','friday','saturday']
 function p2(n){return (n<10?'0':'')+n}
 function norm(r){var d=new Date(r.at);return {d:d,text:String(r.text||''),tags:String(r.tags||'').split(',').map(function(t){return t.trim()}).filter(Boolean),pend:!!r.pend}}
 function allRows(){var a=S.rows.map(norm).concat(S.pend.map(function(p){return norm({at:p.at,text:p.text,tags:p.tags.join(','),pend:true})}));return a.filter(function(r){return !isNaN(r.d)}).sort(function(a,b){return b.d-a.d})}
-function fset(){return Object.keys(S.sel)}
+function isPc(){return document.getElementById('app').classList.contains('pc')}
+/* on PC a new tag that no entry has yet does not filter the log */
+function fset(){var f=Object.keys(S.sel);if(!isPc())return f;var c={};allRows().forEach(function(r){r.tags.forEach(function(t){c[t]=1})});return f.filter(function(t){return c[t]})}
 /* search ignores case and Vietnamese accents */
 function plain(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0111/g,'d')}
 function vis(){var f=fset(),q=plain(S.find.trim());return allRows().filter(function(r){return f.every(function(t){return r.tags.indexOf(t)>=0})&&(!q||plain(r.text).indexOf(q)>=0)})}
@@ -228,7 +232,7 @@ function listView(){var o='';
  if(S.diary&&!g.length)o+='<div class="empty">'+(S.st==='loading'?'loading…':(S.find.trim()?'no match':'nothing logged yet'))+'</div>';
  g.forEach(function(x){var n=x.items.length;
   o+='<section class="day"><div class="hd"><h2 class="wd">'+DOW[x.d.getDay()]+'</h2><span class="wd dt">'+p2(x.d.getDate())+'/'+p2(x.d.getMonth()+1)+'</span><span class="cnt lab">'+n+(n===1?' entry':' entries')+'</span></div>';
-  x.items.forEach(function(r){o+='<div class="e'+(r.pend?' pend':'')+'"><div class="tm">'+tm(r.d)+'</div><div class="ct"><div class="tx">'+esc(r.text)+'</div></div><div class="tg">'+r.tags.map(function(t){return '<span>#'+esc(t)+'</span>'}).join('')+'</div></div>'});
+  x.items.forEach(function(r){o+='<div class="e'+(r.pend?' pend':'')+'"><div class="tm">'+tm(r.d)+'</div><div class="ct"><div class="tx">'+esc(r.text)+'</div></div><div class="tg">'+r.tags.map(function(t){return '<span class="'+(S.sel[t]?'on':'')+'">#'+esc(t)+'</span>'}).join('')+'</div></div>'});
   o+='</section>'});
  return o}
 function render(keep){
@@ -236,7 +240,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length?S.pend.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.00</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+mi('n-mb',S.mob,'id="mb"','Mobile '+(S.mob?'on':'off'))+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.01</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+mi('n-mb',S.mob,'id="mb"','Mobile '+(S.mob?'on':'off'))+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl">'+
   tagList().map(function(t){return '<button class="'+(S.sel[t]?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
@@ -318,11 +322,12 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
  var STY=['soft','block','ink'],rot=(ld('dl_rot',-1)+1)%STY.length,sty=STY[rot];sv('dl_rot',rot);
  /* gap between dots, largest radius, size of the spread */
  var SET={1:{g:100/6.5,r:3.25,sc:3.1},2:{g:100/5.5,r:2.5,sc:1}},ALPHA={light:.14,grey:.09,dark:.18},ap=[[],[]];
+ var SET_PC={1:{g:100/11,r:2.75,sc:2.5},2:{g:100/9,r:2.5,sc:1}},ALPHA_PC={light:.14,grey:.09,dark:.2};
  function wander(t,now,life){ap.forEach(function(a,n){var x=W*(.5+.44*Math.sin(t*.23+n*2.4)),y=H*(.5+.4*Math.sin(t*.37+n*4.1)),p=a[a.length-1];if(!p||Math.hypot(x-p.x,y-p.y)>14)a.push({x:x,y:y,t:now});else p.t=now;ap[n]=a.filter(function(q){return now-q.t<life})})}
- function draw(now){var t=now/1000,x,y,i,v,o=SET[S.bg===2?2:1],G=o.g,sc=o.sc,blocky=sty==='block',grows=sty==='ink',life=grows?2200:1200,src;c.clearRect(0,0,W,H);
+ function draw(now){var t=now/1000,x,y,i,v,o=(isPc()?SET_PC:SET)[S.bg===2?2:1],G=o.g,sc=o.sc,blocky=sty==='block',grows=sty==='ink',life=grows?2200:1200,src;c.clearRect(0,0,W,H);
   pts=pts.filter(function(p){return now-p.t<life});
   if(S.bg===2){src=pts;if(!src.length)return}else{wander(t,now,life);src=ap[0].concat(ap[1])}
-  c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--tx').trim();var A=ALPHA[S.th]||ALPHA.grey;
+  c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--tx').trim();var AL=isPc()?ALPHA_PC:ALPHA,A=AL[S.th]||AL.grey;
   for(y=G/2;y<H;y+=G)for(x=G/2;x<W;x+=G){var gx=x/18,gy=y/18;v=0;
    var wob=blocky?1:.55+noise(gx/4,gy/4,t*.8)*.9,on=!blocky||noise(Math.floor(gx/(5*sc))*.9,Math.floor(gy/(3*sc))*.9,t*1.6)>.45;
    if(on)for(i=0;i<src.length;i++){var p=src[i],age=(now-p.t)/life,d=Math.hypot(x-p.x,y-p.y)*wob,q;
