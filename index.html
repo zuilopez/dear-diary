@@ -63,7 +63,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pc .top,.pc .inw,.pc .hd,.pc .e{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .pc .top{gap:0;font-size:12px;align-items:start}
 .pc .top .logo{grid-column:1;grid-row:1;text-align:left}
-.pc .top .dy{grid-column:3;grid-row:1;justify-self:start}
+.pc .top .vw{grid-column:3;grid-row:1 / span 3;justify-self:start}
+.pc .top .dy{grid-column:6;grid-row:3;justify-self:end}
 .pc .top .th{grid-column:5;grid-row:1 / span 3;justify-self:start}
 .pc .top .ln{grid-column:6;grid-row:1;justify-self:end}
 .pc .top .mb{grid-column:6;grid-row:2;justify-self:end}
@@ -86,6 +87,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pc .tx{font-size:14px}
 .pc .tg{grid-column:6;flex-direction:column;align-items:flex-end;gap:0;padding:0;font-size:12px}
 .pc .setup{max-width:420px}
+.gv canvas{display:block;width:100%;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:340px;touch-action:none;cursor:grab}
+.cap{font-size:12px;color:var(--mut);min-height:36px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:640px){.top .mb{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -95,7 +98,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',true),rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),sel:{},draft:'',st:'',err:'',busy:false,diary:ld('dl_diary',true),mob:ld('dl_mob',false),ph:''};
+var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',true),rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),mob:ld('dl_mob',false),ph:''};
 var wide=window.matchMedia('(min-width:641px)');
 var PH=['what did you just finish','done anything this hour','what happened a while ago','jot it down before it slips','what got done since last time','a few minutes ago, you...','earlier today, you...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
@@ -112,6 +115,45 @@ function tm(d){var h=d.getHours();return p2(h%12||12)+':'+p2(d.getMinutes())+' '
 function apply(){var r=document.documentElement;if(S.th==='grey')r.removeAttribute('data-theme');else r.dataset.theme=S.th;
  var m=document.getElementById('tc');if(m)m.content=S.th==='dark'?'#1b1b1b':(S.th==='light'?'#f6f6f6':'#e6e6e8')}
 function vm(list,cur,attr){return '<span class="vm">'+list.map(function(t){return '<button class="'+(cur===t[0]?'sel':'off')+'" '+attr+'="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</span>'}
+/* Obsidian-style graph: entries and tags as dots; drag, pan, zoom, hover to highlight, tap a tag to filter */
+var GM={},GV=null,GR=0;
+function graph(cv,cap,rows,onTag){
+ cancelAnimationFrame(GR);GR=0;
+ var N=[],E=[],T={};
+ function node(id,tag,label){var o=GM[id]||(GM[id]={x:(Math.random()-.5)*320,y:(Math.random()-.5)*320,vx:0,vy:0});o.tag=tag;o.label=label;o.n=0;o.nb=[];N.push(o);return o}
+ rows.forEach(function(r){var e=node('e:'+(+r.d)+':'+r.text,'',r.text);r.tags.forEach(function(t){var g=T[t]||(T[t]=node('t:'+t,t,'#'+t));g.n++;E.push([e,g]);e.nb.push(g);g.nb.push(e)})});
+ var c=cv.getContext('2d'),d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight,heat=1,hot=null,drag=null,pts={},moved=0,gap=0;
+ cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+ if(!GV)GV={x:0,y:0,k:Math.max(.6,Math.min(1.4,Math.min(W,H)/420))};
+ function sx(n){return W/2+GV.x+n.x*GV.k}function sy(n){return H/2+GV.y+n.y*GV.k}
+ function rad(n){return (n.tag?4+1.8*Math.sqrt(n.n):3)*Math.sqrt(GV.k)}
+ function step(){var i,j,a,b,dx,dy,q,f;
+  for(i=0;i<N.length;i++){a=N[i];a.vx-=a.x*.006*heat;a.vy-=a.y*.006*heat;for(j=i+1;j<N.length;j++){b=N[j];dx=a.x-b.x;dy=a.y-b.y;q=dx*dx+dy*dy+1;if(q>90000)continue;f=900*heat/q;a.vx+=dx/Math.sqrt(q)*f;a.vy+=dy/Math.sqrt(q)*f;b.vx-=dx/Math.sqrt(q)*f;b.vy-=dy/Math.sqrt(q)*f}}
+  E.forEach(function(e){var a=e[0],b=e[1],dx=b.x-a.x,dy=b.y-a.y,l=Math.sqrt(dx*dx+dy*dy)+.1,f=(l-55)/l*.04*heat;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f});
+  N.forEach(function(n){if(n===drag){n.vx=n.vy=0;return}n.vx*=.82;n.vy*=.82;n.x+=n.vx;n.y+=n.vy});heat*=.99}
+ function draw(){var s=getComputedStyle(document.documentElement),tx=s.getPropertyValue('--tx'),mut=s.getPropertyValue('--mut'),lt=s.getPropertyValue('--lt');
+  function near(n){return !hot||n===hot||hot.nb.indexOf(n)>=0}
+  c.clearRect(0,0,W,H);c.lineWidth=1;
+  E.forEach(function(e){var on=hot&&(e[0]===hot||e[1]===hot);c.strokeStyle=on?tx:lt;c.globalAlpha=on?.8:(hot?.12:.45);c.beginPath();c.moveTo(sx(e[0]),sy(e[0]));c.lineTo(sx(e[1]),sy(e[1]));c.stroke()});
+  c.font='11px "Google Sans Flex",system-ui,sans-serif';c.textAlign='center';c.textBaseline='top';
+  N.forEach(function(n){c.globalAlpha=near(n)?1:.18;c.fillStyle=n.tag||n===hot?tx:mut;c.beginPath();c.arc(sx(n),sy(n),rad(n),0,6.2832);c.fill();
+   if(n.tag||(hot&&near(n))||GV.k>1.8){c.fillStyle=n.tag?tx:mut;var l=n.label.split('\n')[0];c.fillText(l.length>34?l.slice(0,33)+'…':l,sx(n),sy(n)+rad(n)+4)}});
+  c.globalAlpha=1}
+ function loop(){GR=0;if(!cv.isConnected)return;if(heat>.03||drag)step();draw();if(heat>.03||drag)kick()}
+ function kick(){if(!GR)GR=requestAnimationFrame(loop)}
+ function at(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+ function pick(p){var best=null,bd=1e9;N.forEach(function(n){var q=Math.hypot(sx(n)-p.x,sy(n)-p.y);if(q<rad(n)+9&&q<bd){bd=q;best=n}});return best}
+ function zoom(p,f){var k=Math.max(.3,Math.min(4,GV.k*f)),m=k/GV.k;GV.x=(p.x-W/2)-(p.x-W/2-GV.x)*m;GV.y=(p.y-H/2)-(p.y-H/2-GV.y)*m;GV.k=k;kick()}
+ cv.onpointerdown=function(e){var p=at(e);pts[e.pointerId]=p;try{cv.setPointerCapture(e.pointerId)}catch(x){}if(Object.keys(pts).length>1){drag=null;gap=0;moved=99;return}moved=0;drag=pick(p);hot=drag;if(hot)cap.textContent=hot.label;kick()};
+ cv.onpointermove=function(e){var p=at(e),o=pts[e.pointerId];
+  if(!o){var h=pick(p);if(h!==hot){hot=h;cv.style.cursor=h?'pointer':'grab';if(h)cap.textContent=h.label;kick()}return}
+  pts[e.pointerId]=p;var ids=Object.keys(pts);
+  if(ids.length>1){var a=pts[ids[0]],b=pts[ids[1]],g=Math.hypot(a.x-b.x,a.y-b.y);if(gap)zoom({x:(a.x+b.x)/2,y:(a.y+b.y)/2},g/gap);gap=g;return}
+  moved+=Math.abs(p.x-o.x)+Math.abs(p.y-o.y);
+  if(drag){drag.x=(p.x-W/2-GV.x)/GV.k;drag.y=(p.y-H/2-GV.y)/GV.k;if(moved>4)heat=Math.max(heat,.4)}else{GV.x+=p.x-o.x;GV.y+=p.y-o.y}kick()};
+ cv.onpointerup=cv.onpointercancel=function(e){var n=drag;delete pts[e.pointerId];drag=null;gap=0;if(e.type==='pointerup'&&n&&n.tag&&moved<5)onTag(n.tag);else kick()};
+ cv.onwheel=function(e){e.preventDefault();zoom(at(e),e.deltaY<0?1.12:1/1.12)};
+ kick()}
 function setupView(){
  return '<div class="setup"><div class="lab" style="font-size:10px;margin-bottom:24px">Daily log · setup</div><p>Paste the Web app link and the secret from your Google Sheet script. They stay on this device only.</p>'+
  '<label class="lab">Web app link</label><input id="su" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(S.cfg?S.cfg.url:'')+'">'+
@@ -120,7 +162,8 @@ function setupView(){
 function render(keep){
  apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches&&!S.mob?' pc':'');
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="m th">'+vm([['light','Light'],['grey','Grey'],['dark','Dark']],S.th,'data-th')+'</div><div class="m ln"><button class="'+(S.lines?'sel':'off')+'" id="ln">Line '+(S.lines?'on':'off')+'</button></div><div class="m dy"><button class="'+(S.diary?'sel':'off')+'" id="dy">Diary '+(S.diary?'on':'off')+'</button></div><div class="m mb"><button class="'+(S.mob?'sel':'off')+'" id="mb">Mobile '+(S.mob?'on':'off')+'</button></div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="m vw">'+vm([['log','Log'],['graph','Graph']],S.view,'data-vw')+'</div><div class="m th">'+vm([['light','Light'],['grey','Grey'],['dark','Dark']],S.th,'data-th')+'</div><div class="m ln"><button class="'+(S.lines?'sel':'off')+'" id="ln">Line '+(S.lines?'on':'off')+'</button></div><div class="m dy"><button class="'+(S.diary?'sel':'off')+'" id="dy">Entries '+(S.diary?'on':'off')+'</button></div><div class="m mb"><button class="'+(S.mob?'sel':'off')+'" id="mb">Mobile '+(S.mob?'on':'off')+'</button></div></div>';
+ if(S.view==='graph'){o+='<div class="gv"><canvas id="gc" aria-label="Tag graph"></canvas><div class="cap" id="gcap">tap a tag to filter · drag · scroll or pinch to zoom</div></div>'}else{
  o+='<div class="inw"><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl">'+
   tagList().map(function(t){return '<button class="'+(S.sel[t]?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
   '<input class="ti" id="ni" placeholder="+ new tag" maxlength="24" aria-label="New tag" autocapitalize="off"></div></div></div>'+(S.diary?'<div class="dv"></div>':'');
@@ -130,9 +173,11 @@ function render(keep){
   o+='<section class="day"><div class="hd"><h2 class="wd">'+DOW[x.d.getDay()]+'</h2><span class="wd dt">'+p2(x.d.getDate())+'/'+p2(x.d.getMonth()+1)+'</span><span class="cnt lab">'+n+(n===1?' entry':' entries')+'</span></div>';
   x.items.forEach(function(r){o+='<div class="e'+(r.pend?' pend':'')+'"><div class="tm">'+tm(r.d)+'</div><div class="ct"><div class="tx">'+esc(r.text)+'</div></div><div class="tg">'+r.tags.map(function(t){return '<span>#'+esc(t)+'</span>'}).join('')+'</div></div>'});
   o+='</section>'});
+ }
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length?S.pend.length+' pending':'synced'));
  o+='<div class="foot lab"><span>'+esc(stt)+'</span><button id="rl">Reload</button><button id="setup">Setup</button></div>';
- app.innerHTML=o;var q=document.getElementById('q');if(q){grow(q);if(keep)q.focus()}place()}
+ app.innerHTML=o;var q=document.getElementById('q');if(q){grow(q);if(keep)q.focus()}place();
+ var gc=document.getElementById('gc');if(gc)graph(gc,document.getElementById('gcap'),allRows(),function(t){S.sel={};S.sel[t]=1;S.view='log';S.diary=true;sv('dl_diary',true);render()})}
 function grow(q){var e=!q.value;if(e)q.value=q.placeholder;q.style.height='auto';q.style.height=q.scrollHeight+'px';if(e)q.value=''}
 /* diary off: the input line sits in the middle of the screen height */
 function place(){var w=document.querySelector('.inw');if(!w)return;w.style.marginTop='';if(S.diary)return;w.style.marginTop='0px';
@@ -162,7 +207,8 @@ document.addEventListener('input',function(e){var t=e.target;if(t.id==='q'){S.dr
 document.addEventListener('keydown',function(e){var t=e.target;
  if(t.id==='q'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();save()}
  if(t.id==='ni'&&(e.key==='Enter'||e.key===',')){e.preventDefault();var v=t.value.trim().toLowerCase().replace(/^#/,'').replace(/[^\w-]/g,'');if(v){S.sel[v]=1;render(false);document.getElementById('ni').focus()}}});
-document.addEventListener('click',function(e){var t=e.target.closest('[data-th],[data-sel],#add,#ln,#dy,#mb,#rl,#setup,#sgo');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-vw],[data-th],[data-sel],#add,#ln,#dy,#mb,#rl,#setup,#sgo');if(!t)return;
+ if(t.dataset.vw){S.view=t.dataset.vw;render();return}
  if(t.id==='add'){save();return}
  if(t.id==='ln'){S.lines=!S.lines;sv('dl_ln',S.lines);render();return}
  if(t.id==='dy'){S.diary=!S.diary;sv('dl_diary',S.diary);render();return}
