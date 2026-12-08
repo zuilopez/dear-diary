@@ -18,12 +18,15 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 ## Giao diện (kiểu Swiss, v1 chốt 2026-12-08)
 - Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line mặc định off.
 - Menu LUÔN ở đáy màn hình (cả PC và điện thoại), sát mép dưới, log mờ dần (gradient) vào menu. Trạng thái đồng bộ là một mục trong menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện số bản ở menu, bắt đầu "v1.00"; mỗi lần sửa app tăng 0.01 (v1.01, v1.02...).
-- PC (≥641px, Mobile off): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d10; synced c2 d10; Logging c3 d6; Graph c3 d7; Log on/off c4 d8; Light c6 d6; Grey c6 d7; Dark c6 d9; Dots 1 c6 d10 phải; Dots 2 c7 d9; Mobile c9 d9 phải; Line c9 d10 phải.
+- App tự nhận web (≥641px) hay điện thoại; không có nút Mobile (bỏ từ v1.02).
+- PC (từ v1.02): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d7 phải; synced c2 d10; Log on/off c3 d5 phải; Logging c4 d6; Graph c4 d7; Light c5 d6; Grey c5 d7; Dark c5 d9; Dots 1 c8 d10 phải; Dots 2 c9 d9; Line c9 d10 phải.
 - Search: cột 1, ngang ô nhập nhưng kéo lên sát đầu trang (-84px); điện thoại nằm trên ô nhập. Lọc log theo chữ, không phân biệt dấu.
-- Ô nhập cột 4 đến hết, chữ 32 (điện thoại 24), nằm sát trên và KHÔNG di chuyển khi bật/tắt Log. Log sổ từ dưới đó xuống, tắt thì thu lên.
+- Ô nhập cột 4 đến hết, chữ 32 (điện thoại 24). Điện thoại: nằm sát trên, không di chuyển khi bật/tắt Log.
+- PC (từ v1.02): Log off thì ô nhập nằm giữa theo chiều dọc; Log on thì trượt lên (margin 90px) rồi log mới hiện; tắt thì log thu trước rồi ô nhập trượt xuống. Search và menu đứng yên.
+- PC zen (từ v1.02): mở app chỉ thấy ô nhập, Log off. Menu hiện khi Enter, ngừng gõ 2,5s, hoặc bấm chỗ trống.
 - Log: thứ cột 1, ngày cột 4 (32px, ngày weight 200), "N entries" cột 9 lệch xuống 4px; time cột 1, content cột 4-8 (14px), tag cột 9 căn phải (12px).
 - Tag trên PC (từ v1.01): tất cả mờ; chọn tag nào thì lọc log và tag đó sáng lên cả dưới ô nhập lẫn trong log; tag mới chưa có log nào thì không lọc. Điện thoại: tag ở ô nhập rõ, tag trong log mờ. Tag đang chọn gạch chân. Lọc nhiều tag (AND).
-- Nền chấm: Dots 1 (hai điểm tự di chuyển; mật độ 6.5, chấm to 6.5px, vùng loang 310%) và Dots 2 (theo chuột; mật độ 5.5, to 5px). 3 kiểu loang (mềm, khối, lan rộng) xoay vòng mỗi lần load. Độ rõ: light .14, grey .09, dark .18. Chú thích auto/mouse chỉ hiện khi hover. PC (từ v1.01): Dots 1 mật độ 11, to 5.5px, loang 250%; Dots 2 mật độ 9, to 5px; dark .20. Số ở trên là cho điện thoại.
+- Nền chấm: Dots 1 (hai điểm tự di chuyển; mật độ 6.5, chấm to 6.5px, vùng loang 310%) và Dots 2 (theo chuột; mật độ 5.5, to 5px). 3 kiểu loang (mềm, khối, lan rộng) xoay vòng mỗi lần load. Độ rõ: light .14, grey .09, dark .18. Chú thích auto/mouse chỉ hiện khi hover. PC (từ v1.01): Dots 1 mật độ 11, to 5.5px, loang 250%; Dots 2 mật độ 9, to 5px; dark .25. Số ở trên là cho điện thoại.
 - Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude
