@@ -5,6 +5,7 @@ Owner: Luiz (nói tiếng Việt, trả lời tiếng Việt, ngắn gọn).
 ## What this is
 Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem theo ngày. Chạy như PWA trên iPhone và Android.
 - Static files: `index.html` (toàn bộ UI + JS), `manifest.webmanifest`, `sw.js`, icon PNG.
+- `demo.html`: trang công khai để chia sẻ, bản chụp app v1.00 với dữ liệu mẫu trong bộ nhớ (không đọc Sheet, không lưu gì). Không tự cập nhật khi app đổi.
 - Host: GitHub Pages (`main`, root) tại https://zuilopez.github.io/dear-diary/
 - Dữ liệu: Google Sheet qua Apps Script Web app. Link script và secret nhập trên máy ở màn Setup. KHÔNG bao giờ ghi link script, secret hay id Sheet vào repo này (repo công khai). Chi tiết riêng tư nằm trong doc của Project "Dear Diary".
 
