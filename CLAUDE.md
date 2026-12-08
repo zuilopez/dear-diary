@@ -23,8 +23,8 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Line on/off: một nút, bấm một lần là đổi. Khi bật, đường ngăn giữa phần nhập và log đậm hơn các line thường.
 - Cụm tag: chọn nhiều, lọc AND, bấm lần nữa để bỏ, tag đã chọn gắn vào entry mới.
 - PC web (màn ≥641px, khi Mobile off): rộng hết trang, lưới 6 cột; time cột 1, content từ cột 3, tag và entries cột 6 căn phải. Cỡ chữ: menu/time/tag 12, thứ+ngày 32 (ngày weight 200), content 14, ô nhập 48. Không có đường ngăn giữa ô nhập và log. Còn đang chốt tiếp trên demo artifact.
-- Nút "Mobile on/off" đổi giao diện trên PC (ẩn trên điện thoại). Nút "Entries on/off" ẩn/hiện log; khi ẩn, ô nhập nằm giữa trang theo chiều cao.
-- Log / Graph: Graph là sơ đồ kiểu Obsidian (entry và tag là chấm, kéo, zoom, bấm tag để lọc). PC: Log / Graph ở cột 3; vị trí Entries đang để tạm góc phải, chốt trên demo.
+- Nút "Mobile on/off" đổi giao diện trên PC (ẩn trên điện thoại). Nút "Log on/off" ẩn/hiện log (bật thì các dòng xổ dần từ trên xuống); khi ẩn, ô nhập nằm giữa trang theo chiều cao.
+- Logging / Graph: Graph là sơ đồ kiểu Obsidian (entry và tag là chấm, kéo, zoom, bấm tag để lọc). PC: Logging / Graph ở cột 3; vị trí nút Log đang để tạm góc phải, chốt trên demo.
 - Đường kẻ dưới ô nhập luôn hiện, không phụ thuộc Line on/off. Câu gợi ý trong ô nhập đổi ngẫu nhiên.
 
 ## Giới hạn môi trường Claude
