@@ -8,7 +8,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - `apps-script.gs`: bản script của Google Sheet (SECRET là chỗ giữ chỗ). Luiz tự dán vào Apps Script và deploy; app chỉ cho sửa tag khi script trả `v: 2`.
 - `demo.html`: trang công khai để chia sẻ, bản chụp app v1.00 với dữ liệu mẫu trong bộ nhớ (không đọc Sheet, không lưu gì). Không tự cập nhật khi app đổi.
 - Host: GitHub Pages (`main`, root) tại https://zuilopez.github.io/dear-diary/
-- Dữ liệu: Google Sheet qua Apps Script Web app. Link script và secret nhập trên máy ở màn Setup. KHÔNG bao giờ ghi link script, secret hay id Sheet vào repo này (repo công khai). Chi tiết riêng tư nằm trong doc của Project "Dear Diary".
+- Dữ liệu: Google Sheet qua Apps Script Web app. Link script và secret nhập trên máy ở màn Setup. KHÔNG bao giờ ghi secret hay id Sheet vào repo này (repo công khai). Link script: từ v1.04 Luiz đồng ý điền sẵn trong `index.html` (`DEF_URL`); đổi deployment thì sửa ở đó, không chép sang chỗ khác. Chi tiết riêng tư nằm trong doc của Project "Dear Diary".
 
 ## Quy tắc làm việc
 - Yêu cầu mơ hồ: nêu cách mình hiểu và hỏi Luiz chốt trước khi làm. Không tự thêm tính năng, không đổi phần anh ấy chưa nhắc.

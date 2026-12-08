@@ -252,9 +252,11 @@ function graph(cv,cap,rows,onTag){
  cv.onpointerup=cv.onpointercancel=function(e){var n=drag;delete pts[e.pointerId];drag=null;gap=0;if(e.type==='pointerup'&&n&&n.tag&&moved<5)onTag(n.tag);else kick()};
  cv.onwheel=function(e){e.preventDefault();zoom(at(e),e.deltaY<0?1.12:1/1.12)};
  kick()}
+/* the owner chose to ship the script link; the secret is typed on each device and never stored here */
+var DEF_URL='https://script.google.com/macros/s/AKfycbxsCF-QASdH5_tXHUbqjCrMB1RekFUr-h473NDcYQRc7Eqo-qDhj3AqE1lBb6a6XXVP/exec';
 function setupView(){
  return '<div class="setup"><div class="lab" style="font-size:10px;margin-bottom:24px">Daily log · setup</div><p>Paste the Web app link and the secret from your Google Sheet script. They stay on this device only.</p>'+
- '<label class="lab">Web app link</label><input id="su" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(S.cfg?S.cfg.url:'')+'">'+
+ '<label class="lab">Web app link</label><input id="su" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(S.cfg?S.cfg.url:DEF_URL)+'">'+
  '<label class="lab">Secret</label><input id="sk" autocapitalize="off" autocomplete="off" spellcheck="false" type="password" value="'+esc(S.cfg?S.cfg.key:'')+'">'+
  '<button class="go lab" id="sgo">Save and load</button>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'</div>'}
 function editor(){var all=tagList();S.edTags.forEach(function(t){if(all.indexOf(t)<0)all.push(t)});
@@ -282,7 +284,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.03</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.04</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl">'+
   tagList().map(function(t){return '<button class="'+(S.sel[t]?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
