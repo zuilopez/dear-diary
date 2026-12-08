@@ -178,7 +178,7 @@ function render(keep){
   o+='</section>'});
  }
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length?S.pend.length+' pending':'synced'));
- o+='<div class="foot lab"><span>'+esc(stt)+'</span><button id="rl">Reload</button><button id="setup">Setup</button></div>';
+ o+='<div class="foot lab"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div>';
  app.innerHTML=o;var q=document.getElementById('q');if(q){grow(q);if(keep)q.focus()}place();reveal();
  var gc=document.getElementById('gc');if(gc)graph(gc,document.getElementById('gcap'),allRows(),function(t){S.sel={};S.sel[t]=1;S.view='log';S.diary=true;sv('dl_diary',true);render()})}
 /* turning Log on: day headers and entries drop in one after another, top first */
