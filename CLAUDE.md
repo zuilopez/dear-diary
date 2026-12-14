@@ -31,7 +31,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Sửa tag (từ v1.03): bấm tag hoặc "+ tag" của một log (web bấm cả vào nội dung), chọn rồi Done. Web: rê vào hiện "click to edit tags". Sửa lúc mất mạng được xếp hàng (`dl_edits`) rồi gửi sau.
 - Web (từ v1.03): Ctrl F / ⌘F nhảy lên ô search.
 - Preview link (từ v1.07): link YouTube / mp4 / GIF / ảnh / Drive trong log hiện khung 16:9 dưới nội dung. Web: rê chuột phát (YouTube, mp4, tắt tiếng); điện thoại chỉ hiện ảnh, chạm mở link. Drive cần mở quyền xem.
-- Tag lúc gõ (từ v1.07): gõ `#tag` trong câu thì tự tách thành tag (bỏ khỏi nội dung); dưới ô nhập có hàng "sẽ gắn" và tối đa 4 "gợi ý". Enter xong, hàng đó chuyển sang "gắn cho: <bài vừa lưu>": bấm tag là gắn vào bài đó (đi qua hàng chờ `dl_pend` / `dl_edits`), gõ bài mới hoặc bấm "xong" thì thôi.
+- Tag lúc gõ (từ v1.07): gõ `#tag` trong câu thì tự tách thành tag (bỏ khỏi nội dung); dưới ô nhập có hàng "sẽ gắn" và "gợi ý" (tối đa 6: tag khớp nội dung trước, rồi tới tag dùng nhiều nhất). Hàng này hiện ngay lúc gõ kể cả khi zen, căn phải (v1.08). Enter xong, hàng đó chuyển sang "gắn cho: <bài vừa lưu>": bấm tag là gắn vào bài đó (đi qua hàng chờ `dl_pend` / `dl_edits`), gõ bài mới hoặc bấm "xong" thì thôi. Bài vừa lưu được nhớ trên máy (`S.last`) nên hàng này không biến mất lúc đồng bộ; tag bấm trong lúc chờ được gắn vào dòng Sheet sau khi load (`syncLast`).
 - Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude

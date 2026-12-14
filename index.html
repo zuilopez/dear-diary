@@ -175,7 +175,8 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pv span{position:absolute;z-index:2;left:0;bottom:0;padding:3px 7px;background:#000a;font-size:9px;letter-spacing:.06em;text-transform:uppercase}
 .hint:empty{display:none}
 .inw .cl.hint .hl{color:var(--lt);font-size:11px}
-.pc .inb .cl{justify-content:center}
+.inw .cl{justify-content:flex-end}
+.pc.zen .cl.hint{visibility:visible}
 </style></head><body>
 <canvas id="bgfx" aria-hidden="true"></canvas>
 <div class="B" id="app"></div>
@@ -293,7 +294,7 @@ function entry(r){var ok=canEdit()&&!r.pend,open=ok&&S.ed===r.k,i=-1;if(!r.pend)
  return '<div class="e'+(r.pend?' pend':'')+'"><div class="tm">'+tm(r.d)+'</div><div class="ct"><div class="tx"'+et+'>'+linked(r.text)+hint+'</div>'+thumb(r.text)+(open?editor():'')+'</div><div class="tg">'+(tags.length?tags.map(function(t){return '<span class="'+(S.sel[t]?'on':'')+'"'+et+'>#'+esc(t)+'</span>'}).join(''):(ok?'<button class="add"'+et+'>+ tag</button>':''))+'</div></div>'}
 function addEdTag(){var i=document.getElementById('ei'),v=i&&cleanTag(i.value);if(v&&S.edTags.indexOf(v)<0)S.edTags.push(v);if(i)i.value=''}
 /* closing the editor keeps the change: it waits in a queue until the sheet has it */
-function closeEdit(){if(!S.ed)return;addEdTag();var r=allRows().filter(function(x){return x.k===S.ed})[0],tags=S.edTags.slice();S.ed=null;
+function closeEdit(){if(!S.ed)return;S.last=null;addEdTag();var r=allRows().filter(function(x){return x.k===S.ed})[0],tags=S.edTags.slice();S.ed=null;
  if(!r||r.tags.slice().sort().join()===tags.slice().sort().join())return;
  S.edits=S.edits.filter(function(x){return ek(x.at,x.text)!==r.k});S.edits.push({at:r.at,text:r.text,tags:tags});sv('dl_edits',S.edits);
  flush().then(function(){if(!S.pend.length&&!S.edits.length)return load()})}
@@ -310,10 +311,10 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.07</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.08</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
-  tagList().map(function(t){var lr=lastRow();return '<button class="'+((lr?lr.tags.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
+  tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
   '<input class="ti" id="ni" placeholder="+ new tag" maxlength="24" aria-label="New tag" autocapitalize="off"></div></div></div>'+(S.diary?'<div class="dv"></div>':'');
  o+='<div id="list">'+listView()+'</div>';
  }
@@ -346,7 +347,7 @@ function load(){if(!S.cfg)return Promise.resolve();S.st='loading';render(true);
  return api('GET').then(function(d){
   if(d&&d.error){S.st='offline';S.err=d.error==='forbidden'?'wrong secret':d.error;render(true);return}
   if(!Array.isArray(d))throw new Error('bad response');
-  S.rows=d;sv('dl_cache',d);S.st='ok';S.err='';render(true)
+  S.rows=d;sv('dl_cache',d);S.st='ok';S.err='';syncLast();render(true)
  }).catch(function(e){S.st='offline';S.err='';render(true)})}
 function flush(){if(!S.cfg||S.busy)return Promise.resolve();if(!S.pend.length)return flushEdits();S.busy=true;
  var p=S.pend[0];
@@ -366,29 +367,34 @@ function flushEdits(){if(!S.edits.length||!canEdit())return Promise.resolve();S.
 var HASH=/(^|\s)#([A-Za-z0-9_-]+)(?=$|[\s.,;!?])/g,ft=0;
 function hashTags(v){var t=[];v.replace(HASH,function(m,a,x){x=cleanTag(x);if(x&&t.indexOf(x)<0)t.push(x)});return t}
 function words(s){return plain(String(s).replace(URLRE,' ').replace(HASH,' ')).split(/[^a-z0-9]+/).filter(function(w){return w.length>1})}
-function suggest(text,skip){var w=words(text),all=allRows(),df={},sc={};if(!w.length)return [];
- all.forEach(function(r){var seen={};words(r.text).forEach(function(x){if(!seen[x]){seen[x]=1;df[x]=(df[x]||0)+1}})});
- all.forEach(function(r){if(S.last&&r.text===S.last.text)return;var has={};words(r.text).forEach(function(x){has[x]=1});var s=0;w.forEach(function(x){if(has[x])s+=1/df[x]});r.tags.forEach(function(t){if(s>.3)sc[t]=Math.max(sc[t]||0,s)})});
- tagList().forEach(function(t){if(w.indexOf(t)>=0)sc[t]=(sc[t]||0)+9});
- return Object.keys(sc).filter(function(t){return skip.indexOf(t)<0}).sort(function(a,b){return sc[b]-sc[a]}).slice(0,4)}
+function suggest(text,skip){var w=words(text),all=allRows(),df={},sc={},use={};
+ all.forEach(function(r){var seen={};words(r.text).forEach(function(x){if(!seen[x]){seen[x]=1;df[x]=(df[x]||0)+1}});r.tags.forEach(function(t){use[t]=(use[t]||0)+1})});
+ if(w.length){all.forEach(function(r){if(S.last&&r.text===S.last.text)return;var has={};words(r.text).forEach(function(x){has[x]=1});var s=0;w.forEach(function(x){if(has[x])s+=1/df[x]});if(s>0)r.tags.forEach(function(t){sc[t]=Math.max(sc[t]||0,s)})});
+  tagList().forEach(function(t){if(w.indexOf(t)>=0)sc[t]=(sc[t]||0)+9})}
+ var out=Object.keys(sc).filter(function(t){return skip.indexOf(t)<0}).sort(function(a,b){return sc[b]-sc[a]});
+ Object.keys(use).filter(function(t){return skip.indexOf(t)<0&&out.indexOf(t)<0}).sort(function(a,b){return use[b]-use[a]}).forEach(function(t){out.push(t)});
+ return out.slice(0,6)}
 /* after the sheet has the entry its time is the server's, so match by text and a few minutes */
-function lastRow(){var L=S.last;if(!L)return null;var a=allRows(),i,r,best=null,t0=+new Date(L.at);for(i=0;i<a.length;i++){r=a[i];if(r.text!==L.text)continue;if(r.pend&&r.at===L.at)return r;if(!r.pend&&!best&&Math.abs(r.d-t0)<600000)best=r}return best}
+function lastRow(){var L=S.last;if(!L)return null;var a=allRows(),i,r,best=null,t0=+new Date(L.at);for(i=0;i<a.length;i++){r=a[i];if(r.text.trim()!==L.text)continue;if(r.pend&&r.at===L.at)return r;if(!r.pend&&!best&&Math.abs(r.d-t0)<600000)best=r}return best}
+function curTags(){var r=lastRow();return r?r.tags:(S.last?S.last.tags:null)}
 function chips(list,on){return list.map(function(t){return '<button class="'+(on.indexOf(t)>=0?'on':'')+'" data-sg="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')}
-function hintRow(){var r=lastRow(),h='';
- if(r){var s=suggest(r.text,r.tags);h='<span class="hl">gắn cho: “'+esc(r.text.length>36?r.text.slice(0,35)+'…':r.text)+'”</span>'+r.tags.map(function(t){return chips([t],[t])}).join('')+(s.length?'<span class="hl">gợi ý</span>'+chips(s,[]):'')+'<button class="hl" id="done">xong</button>'}
+function hintRow(){var L=S.last,h='';
+ if(L){var ct=curTags(),s=suggest(L.text,ct);h='<span class="hl">gắn cho: “'+esc(L.text.length>36?L.text.slice(0,35)+'…':L.text)+'”</span>'+ct.map(function(t){return chips([t],[t])}).join('')+(s.length?'<span class="hl">gợi ý</span>'+chips(s,[]):'')+'<button class="hl" id="done">xong</button>'}
  else if(S.draft.trim()){var sel=Object.keys(S.sel).concat(hashTags(S.draft)),g=suggest(S.draft,sel);
   if(sel.length||g.length)h=(sel.length?'<span class="hl">sẽ gắn</span>'+chips(sel,sel):'')+(g.length?'<span class="hl">gợi ý</span>'+chips(g,[]):'')}
  return h}
 function paintHint(){var h=document.getElementById('hint');if(h)h.innerHTML=hintRow()}
 /* a change to the saved entry waits in the same queue as tag edits; quick taps are sent together */
-function toggleLast(t){var r=lastRow();if(!r)return;var tags=r.tags.slice(),i=tags.indexOf(t);if(i<0)tags.push(t);else tags.splice(i,1);
- var p=r.pend&&S.pend.filter(function(x){return x.at===r.at})[0];
- if(p){p.tags=tags;sv('dl_pend',S.pend);render(true);return}
- if(!canEdit())return;
- S.edits=S.edits.filter(function(x){return ek(x.at,x.text)!==r.k});S.edits.push({at:r.at,text:r.text,tags:tags});sv('dl_edits',S.edits);render(true);
+function queueLast(r,tags){if(!canEdit())return;S.edits=S.edits.filter(function(x){return ek(x.at,x.text)!==r.k});S.edits.push({at:r.at,text:r.text,tags:tags});sv('dl_edits',S.edits);
  clearTimeout(ft);ft=setTimeout(function(){flush().then(function(){if(!S.pend.length&&!S.edits.length)return load()})},1500)}
+function toggleLast(t){var L=S.last;if(!L)return;var r=lastRow(),tags=(r?r.tags:L.tags).slice(),i=tags.indexOf(t);if(i<0)tags.push(t);else tags.splice(i,1);L.tags=tags;
+ var p=r&&r.pend&&S.pend.filter(function(x){return x.at===r.at})[0];
+ if(p){p.tags=tags;sv('dl_pend',S.pend)}else if(r)queueLast(r,tags);
+ render(true)}
+/* once the sheet row exists, make sure it carries the tags picked meanwhile */
+function syncLast(){var L=S.last,r=L&&lastRow();if(r&&!r.pend&&r.tags.slice().sort().join()!==L.tags.slice().sort().join())queueLast(r,L.tags)}
 function save(){var v=S.draft.trim();if(!v)return;hashTags(v).forEach(function(t){S.sel[t]=1});v=v.replace(HASH,'$1').replace(/[ \t]{2,}/g,' ').trim()||v;var ni=document.getElementById('ni'),nv=ni&&ni.value.trim().toLowerCase().replace(/^#/,'').replace(/[^\w-]/g,'');if(nv)S.sel[nv]=1;
- var at=new Date().toISOString();S.last={at:at,text:v};S.pend.push({at:at,text:v,tags:Object.keys(S.sel)});sv('dl_pend',S.pend);S.draft='';S.sel={};nextPh();render(true);
+ var at=new Date().toISOString();S.last={at:at,text:v,tags:Object.keys(S.sel)};S.pend.push({at:at,text:v,tags:Object.keys(S.sel)});sv('dl_pend',S.pend);S.draft='';S.sel={};nextPh();render(true);
  flush().then(function(){if(!S.pend.length)return load()})}
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='q'){S.draft=t.value;if(t.value&&S.last){S.last=null;[].forEach.call(document.querySelectorAll('[data-sel]'),function(b){b.className=S.sel[b.dataset.sel]?'on':''})}grow(t);paintHint();clearTimeout(zt);if(S.zen&&t.value.trim())zt=setTimeout(unzen,2500)}
  /* only the list is redrawn, so typing is never interrupted */
