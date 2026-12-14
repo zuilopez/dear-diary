@@ -30,6 +30,8 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Nền chấm: Dots 1 (hai điểm tự di chuyển; mật độ 6.5, chấm to 6.5px, vùng loang 310%) và Dots 2 (theo chuột; mật độ 5.5, to 5px). 3 kiểu loang (mềm, khối, lan rộng) xoay vòng mỗi lần load và mỗi lần bấm Dots 1 / Dots 2 (từ v1.06). Độ rõ: light .14, grey .09, dark .18. Chú thích auto/mouse chỉ hiện khi hover. PC (từ v1.01): Dots 1 mật độ 11, to 5.5px, loang 250%; Dots 2 mật độ 9, to 5px; dark .25. Số ở trên là cho điện thoại. Từ v1.05: web vẽ tối đa 60fps (điện thoại ~20fps), bỏ bớt điểm vệt cách nhau <45px và tô chấm theo 20 nấc đậm cho nhẹ.
 - Sửa tag (từ v1.03): bấm tag hoặc "+ tag" của một log (web bấm cả vào nội dung), chọn rồi Done. Web: rê vào hiện "click to edit tags". Sửa lúc mất mạng được xếp hàng (`dl_edits`) rồi gửi sau.
 - Web (từ v1.03): Ctrl F / ⌘F nhảy lên ô search.
+- Preview link (từ v1.07): link YouTube / mp4 / GIF / ảnh / Drive trong log hiện khung 16:9 dưới nội dung. Web: rê chuột phát (YouTube, mp4, tắt tiếng); điện thoại chỉ hiện ảnh, chạm mở link. Drive cần mở quyền xem.
+- Tag lúc gõ (từ v1.07): gõ `#tag` trong câu thì tự tách thành tag (bỏ khỏi nội dung); dưới ô nhập có hàng "sẽ gắn" và tối đa 4 "gợi ý". Enter xong, hàng đó chuyển sang "gắn cho: <bài vừa lưu>": bấm tag là gắn vào bài đó (đi qua hàng chờ `dl_pend` / `dl_edits`), gõ bài mới hoặc bấm "xong" thì thôi.
 - Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude
