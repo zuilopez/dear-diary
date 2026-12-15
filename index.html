@@ -178,7 +178,21 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .inw .cl{justify-content:flex-end}
 .B.loff{padding-bottom:0}.loff .inw{margin-bottom:0}
 .pc.zen .cl.hint{visibility:visible}
+
+/* Thermal menu item: phone grid pushes Line, Log and the sync line one row down; on PC it sits under Dark */
+.n-thm{white-space:nowrap;grid-area:3/1/4/4}.n-ln{grid-area:4/1/5/4}.n-dy{grid-area:5/1/6/4}.n-st{grid-area:6/1/7/5}
+.pc .n-thm{grid-area:10/5}
+/* Thermal layer: lies over the theme colour, under the dots */
+#thfx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;display:none}
+html[data-thermal] #thfx{display:block}
+html[data-thermal][data-tone=light]{--tx:#f4efe9;--mut:#d0c6bc;--lt:#a89d93;--ln:rgba(255,255,255,.28)}
+html[data-thermal][data-tone=dark]{--tx:#141010;--mut:#3d2e28;--lt:#5d4b43;--ln:rgba(0,0,0,.28)}
+html[data-thermal] .top{background:transparent}
+html[data-thermal] .top::before{display:none}
+html[data-thermal] .top::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:-70px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent);pointer-events:none}
+#thname{position:fixed;z-index:5;left:50%;bottom:64px;transform:translateX(-50%);font:11px/1 var(--f);letter-spacing:.18em;text-transform:uppercase;color:var(--tx);opacity:0;pointer-events:none}#thname.on{animation:thn 3.2s ease-out}@keyframes thn{0%{opacity:0}12%{opacity:.85}70%{opacity:.85}100%{opacity:0}}
 </style></head><body>
+<canvas id="thfx" aria-hidden="true"></canvas>
 <canvas id="bgfx" aria-hidden="true"></canvas>
 <div class="B" id="app"></div>
 <script>
@@ -191,7 +205,7 @@ var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:h
 function centered(){return wide.matches||fine.matches}
 var PH=['what did you just finish','done anything this hour','what happened a while ago','jot it down before it slips','what got done since last time','a few minutes ago, you...','earlier today, you...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
-nextPh();
+nextPh();S.thermal=ld('dl_thermal',false);
 var MAC=/Mac/.test(navigator.platform);
 /* web: Ctrl F (Cmd F on a Mac) jumps to the search box */
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyF'||!wide.matches||!S.cfg||S.setup)return;e.preventDefault();unzen();if(S.view!=='log'){S.view='log';render()}window.scrollTo(0,0);var f=document.getElementById('find');if(f){f.focus();f.select()}});
@@ -225,7 +239,7 @@ function tagList(){var c={};allRows().forEach(function(r){r.tags.forEach(functio
 function dk(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
 function tm(d){var h=d.getHours();return p2(h%12||12)+':'+p2(d.getMinutes())+' '+(h<12?'AM':'PM')}
 function apply(){var r=document.documentElement;if(S.th==='grey')r.removeAttribute('data-theme');else r.dataset.theme=S.th;
- var m=document.getElementById('tc');if(m)m.content=S.th==='dark'?'#1b1b1b':(S.th==='light'?'#f6f6f6':'#dcdcde')}
+ thermalApply();var m=document.getElementById('tc');if(m)m.content=S.th==='dark'?'#1b1b1b':(S.th==='light'?'#f6f6f6':'#dcdcde')}
 function vm(list,cur,attr){return '<span class="vm">'+list.map(function(t){return '<button class="'+(cur===t[0]?'sel':'off')+'" '+attr+'="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</span>'}
 /* Obsidian-style graph: entries and tags as dots; drag, pan, zoom, hover to highlight, tap a tag to filter */
 var GM={},GV=null,GR=0;
@@ -316,7 +330,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.09</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.10</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal?' · '+esc(TH.cyc=='off'?thPal().name:'auto'):''))+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
   tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
@@ -412,7 +426,7 @@ document.addEventListener('click',function(e){if(document.getElementById('app').
  if(e.target.closest('a'))return;
  var sg=e.target.closest('[data-sg]');if(sg){var n=sg.dataset.sg;if(S.last)toggleLast(n);else{if(S.sel[n])delete S.sel[n];else if(hashTags(S.draft).indexOf(n)<0)S.sel[n]=1;render(true)}return}
  if(e.target.closest('#done')){S.last=null;render(true);return}
- var t=e.target.closest('[data-vw],[data-th],[data-sel],[data-et],[data-tg],[data-done],#add,#ln,#dy,#rl,#setup,#sgo,[data-bg]');if(!t)return;
+ var t=e.target.closest('[data-vw],[data-th],[data-sel],[data-et],[data-tg],[data-done],#add,#ln,#dy,#thm,#rl,#setup,#sgo,[data-bg]');if(!t)return;
  if(t.hasAttribute('data-et')){if(t.classList.contains('tx')&&(!isPc()||String(window.getSelection())))return;var r=S.keys[+t.dataset.et];if(!r)return;var was=S.ed;closeEdit();if(was!==r.k){S.ed=r.k;S.edTags=r.tags.slice()}render();return}
  if(t.hasAttribute('data-tg')){var tg=t.getAttribute('data-tg'),k=S.edTags.indexOf(tg);if(k<0)S.edTags.push(tg);else S.edTags.splice(k,1);render();return}
  if(t.hasAttribute('data-done')){closeEdit();render();return}
@@ -420,6 +434,7 @@ document.addEventListener('click',function(e){if(document.getElementById('app').
  if(t.id==='add'){save();return}
  if(t.id==='ln'){S.lines=!S.lines;sv('dl_ln',S.lines);render();return}
  if(t.id==='dy'){toggleLog();return}
+ if(t.id==='thm'){S.thermal=!S.thermal;sv('dl_thermal',S.thermal);render();return}
  if(t.dataset.bg){S.bg=+t.dataset.bg;sv('dl_bg',S.bg);render();return}
  if(t.id==='rl'){flush().then(load);return}
  if(t.id==='setup'){S.setup=true;render();return}
@@ -432,6 +447,115 @@ document.addEventListener('click',function(e){if(document.getElementById('app').
 window.addEventListener('online',function(){flush().then(load)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.cfg)flush().then(load)});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+/* Thermal: animated heat-map gradient laid over the theme colour like a filter (WebGL).
+   one look (Flow); the dots take their colour and size from the same map */
+var STY=['Flow','Body','Red World','Embrace','Doll','Sunflower','Horizon'];
+var THPAL=[['#1b1d52','#5a2d82','#b3201a','#ff5a1f','#ffb27d','#f2e6d3'],
+ ['#1a1a2e','#395072','#d6342a','#f08a1c','#eaba48','#f3ecd8'],
+ ['#080a0a','#1d6b3a','#a5384d','#ff3b2a','#ffe94a','#f2b6ea'],
+ ['#fa4105','#347ac8','#52abaa','#67d192','#97ea40','#e6ff5a'],
+ ['#1360d0','#0bafbb','#7ccf52','#ffee00','#fce9da'],
+ ['#5a6b7c','#4f547d','#964e7e','#e24fa8','#fdbeb0','#fff0e4'],
+ ['#080a17','#631c58','#b15ed1','#ff2fc8','#ace45f','#e4def7']];
+var TH={int:.7,blend:'normal',speed:.3,soft:1.4,grain:0,tone:'auto',pi:0,dots:true,dshift:.1,dsize:1.05,dalpha:3.1,cyc:'smooth',sec:30,inv:false,
+ pals:STY.map(function(n,i){return {name:n,mode:0,c:THPAL[i].slice()}})};
+var THDEF=JSON.stringify(TH);
+
+var th={gl:null,u:{},raf:0,last:0,ph:0,fail:false,fw:72,fh:45,fv:null,n:0};
+var THFS=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+'uniform vec2 R;uniform vec2 Sz;uniform float T;uniform float K;uniform float G;uniform float M;uniform float MODE;uniform int N;uniform vec3 P[8];uniform float Q[8];',
+'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}',
+'float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.0,9.0);a*=0.5;}return s;}',
+'float inv(float a,float b,float x){return 1.0-smoothstep(a,b,x);}',
+'float sq(float x){return x*x;}',
+/* Flow: domain-warped noise */
+'float f0(vec2 p){vec2 uv=p*K;vec2 w=vec2(fbm(uv+vec2(0.0,T*0.35)),fbm(uv+vec2(5.2,1.3)-vec2(T*0.3,0.0)));return smoothstep(0.22,0.78,fbm(uv+2.2*w+vec2(T*0.12,-T*0.08)));}',
+/* Dotmap: mirrored halftone dots that swell where the heat is */
+'float f1(vec2 p,float asp){vec2 q=abs(p-vec2(asp*0.5,0.5));float m=fbm(q*K*1.5+vec2(T*0.2,0.0));float d=length(fract(q/0.08)-0.5);float rad=0.10+0.40*m;float dots=inv(rad*0.55,rad,d)*(0.30+0.70*m);float blobs=smoothstep(0.35,0.85,m)*0.55;return clamp(max(dots,blobs),0.0,1.0);}',
+/* Haze: smooth diagonal gradient */
+'float f2(vec2 p,float asp){float x=p.x/asp;float l=dot(vec2(x,p.y),vec2(0.65,0.35));l+=0.10*sin(T*0.6+x*3.0+p.y*2.0)+(fbm(p*K*0.55+T*0.05)-0.5)*0.30;return clamp(l,0.0,1.0);}',
+/* Ridge: a rising jagged line with a glowing edge */
+'float f3(vec2 p,float asp){float x=p.x/asp;float rh=0.28+0.42*x+0.14*(n(vec2(p.x*7.0,T*0.25))-0.5)+0.06*(n(vec2(p.x*23.0,T*0.4))-0.5);float d=p.y-rh;float glow=exp(-abs(d)*16.0);float below=inv(-0.55,0.0,d);return clamp(0.04+glow*0.75+below*0.55*(0.5+0.5*(1.0-p.y)),0.0,1.0);}',
+/* Swoosh: one glowing curve that dips and runs out sideways */
+'float f4(vec2 p,float asp){vec2 q=p+0.08*vec2(sin(p.y*3.0+T*0.4),sin(p.x*2.5+T*0.3));float x=q.x/asp;float cy=0.62-0.5*exp(-sq((x-0.18)*5.5))+0.05*sin(x*4.0+T*0.3);float band=exp(-abs(q.y-cy)*22.0);float side=smoothstep(0.05,0.95,x);float below=inv(-0.5,0.0,q.y-cy);return clamp(0.20+0.40*side*(1.0-below*0.4)+0.75*band,0.0,1.0);}',
+/* Rails: diagonal light lines */
+'float f5(vec2 p,float asp){float a=0.62;vec2 dir=vec2(cos(a),sin(a));vec2 nr=vec2(-dir.y,dir.x);float d1=abs(fract(dot(p,nr)*7.0+T*0.25)-0.5);float d2=abs(fract(dot(p,dir)*3.2-T*0.15)-0.5);float l=inv(0.0,0.05,d1)*0.9+inv(0.0,0.03,d2)*0.5+exp(-d1*9.0)*0.25;float fall=0.30+0.70*smoothstep(0.0,1.0,p.x/asp*0.7+(1.0-p.y)*0.3);return clamp(0.12+l*fall+0.22*fbm(p*K*0.8+T*0.05),0.0,1.0);}',
+/* Horizon: a dark planet with a glowing lower rim */
+'float f6(vec2 p,float asp){float d=length(p-vec2(asp*0.5,1.02))-0.62;float ins=inv(-0.02,0.02,d);float rim=exp(-abs(d)*9.0)*inv(0.35,1.0,p.y);float land=0.20+0.14*fbm(p*K*1.8+T*0.05);float bottom=inv(0.0,0.45,p.y)*0.6;return clamp(ins*land+(1.0-ins)*(0.05+bottom)+rim*0.8,0.0,1.0);}',
+/* Aura: glowing arcs around a point */
+'float f7(vec2 p,float asp){vec2 e=(p-vec2(asp*0.5,0.40))*vec2(1.0,1.8);float r=length(e);float rings=0.5+0.5*cos(r*16.0-T*0.7);rings=rings*rings*rings*exp(-r*1.6);float vert=smoothstep(0.0,1.0,1.0-p.y);float halo=exp(-r*3.0);return clamp(0.10+0.55*vert+0.55*rings+0.25*halo*(1.0-vert),0.0,1.0);}',
+/* Mist: very slow, very soft two-tone gradient */
+'float f8(vec2 p,float asp){float a=fbm(p*K*0.4+vec2(T*0.04,0.0));float b=fbm(p*0.35+vec2(3.0,T*0.03));return clamp(0.15+0.7*smoothstep(0.25,0.75,mix(a,b,0.5)),0.0,1.0);}',
+'void main(){float asp=R.x/R.y;vec2 p=gl_FragCoord.xy/Sz*vec2(asp,1.0);float v;',
+' if(MODE<0.5)v=f0(p);else if(MODE<1.5)v=f1(p,asp);else if(MODE<2.5)v=f2(p,asp);else if(MODE<3.5)v=f3(p,asp);else if(MODE<4.5)v=f4(p,asp);else if(MODE<5.5)v=f5(p,asp);else if(MODE<6.5)v=f6(p,asp);else if(MODE<7.5)v=f7(p,asp);else v=f8(p,asp);',
+' if(M>0.5){gl_FragColor=vec4(v,v,v,1.0);return;}',
+' vec3 col=P[0];',
+' for(int i=1;i<8;i++){if(i>=N)break;col=mix(col,P[i],smoothstep(Q[i-1],Q[i],v));}',
+' col+=(h(gl_FragCoord.xy+fract(T)*100.0)-0.5)*G;',
+' gl_FragColor=vec4(col,1.0);}'].join('\n');
+function thInit(){if(th.gl)return true;var cv=document.getElementById('thfx');if(!cv||th.fail)return false;
+ var gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');if(!gl){th.fail=true;return false}
+ function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+ var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,THFS));gl.linkProgram(pr);
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){th.fail=true;return false}
+ gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ var a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ ['R','Sz','T','K','G','M','MODE','N','P[0]','Q[0]'].forEach(function(n){th.u[n]=gl.getUniformLocation(pr,n)});
+ th.gl=gl;thSize();return true}
+/* the picture is soft, so it is drawn small and stretched: cheap on phones. A tiny copy of the map is also kept for the dots */
+function thSize(){var cv=document.getElementById('thfx');if(!cv||!th.gl)return;var gl=th.gl;
+ cv.width=Math.max(2,Math.round(window.innerWidth*.4));cv.height=Math.max(2,Math.round(window.innerHeight*.4));gl.viewport(0,0,cv.width,cv.height);
+ if(th.tex){gl.deleteTexture(th.tex);gl.deleteFramebuffer(th.fb)}
+ th.fh=Math.max(2,Math.round(th.fw*window.innerHeight/window.innerWidth));
+ th.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,th.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,th.fw,th.fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ th.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,th.tex,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ th.fv=new Uint8Array(th.fw*th.fh*4);th.n=0}
+function thRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+function thPal(){return TH.pals[TH.pi]||TH.pals[0]}
+th.ct=0;th.ci=0;th.nx=1;th.f=0;
+function thHex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(1,v))*255).toString(16)).slice(-2)}).join('')}
+function thPick(){var n=TH.pals.length;if(n<2)return th.ci;if(TH.cyc==='random'){var k;do{k=Math.floor(Math.random()*n)}while(k===th.ci);return k}return (th.ci+1)%n}
+function thJump(i){if(i>=TH.pals.length)i=0;TH.pi=i;th.shown=-1;thLabel((TH.pals[i]||{}).name||'');th.ci=i;th.ct=0;th.f=0;th.nx=thPick()}
+/* the colours on screen now: the chosen palette, or a blend towards the next one while cycling */
+function thCur(){var r=thCur0();if(!TH.inv)return r;return {c:r.c.slice().reverse(),q:r.q.map(function(x){return 1-x}).reverse()}}
+function thCur0(){if(th.ci>=TH.pals.length)th.ci=0;if(th.nx>=TH.pals.length)th.nx=thPick();var a=TH.pals[th.ci]||TH.pals[0];if(TH.cyc==='off'||TH.pals.length<2){a=TH.pals[TH.pi]||TH.pals[0];return {c:a.c,q:thQ(a.c,a.q)}}
+ if(th.f<=0)return {c:a.c,q:thQ(a.c,a.q)};var b=TH.pals[th.nx]||a,i,r=[],qq=[];for(i=0;i<8;i++){var x=thRamp(i/7,a.c,a.q),y=thRamp(i/7,b.c,b.q);r.push(thHex([x[0]+(y[0]-x[0])*th.f,x[1]+(y[1]-x[1])*th.f,x[2]+(y[2]-x[2])*th.f]));qq.push(i/7)}return {c:r,q:qq}}
+function thLabel(n){var el=document.getElementById('thname');if(!el){el=document.createElement('div');el.id='thname';document.body.appendChild(el)}
+ el.textContent=n;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+th.shown=-1;
+function thTick(dt){if(TH.cyc==='off'||TH.pals.length<2){th.f=0;return}th.ct+=dt;var L=Math.max(5,TH.sec);
+ if(th.ct>=L){th.ct-=L;th.ci=th.nx;th.nx=thPick();if(th.ci>=TH.pals.length)th.ci=0}
+ var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);var sh=f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;if(th.onpi)th.onpi()}if(f>0&&th.shown!==th.nx){th.shown=th.nx;thLabel((TH.pals[th.nx]||{}).name||'')}}
+function thDraw(force){var gl=th.gl;if(!gl)return;var cv=gl.canvas,p=thPal(),cu=thCur(),c=cu.c.slice(0,8),q=cu.q.slice(0,8),f=[],i;
+ for(i=0;i<8;i++)f=f.concat(thRgb(c[Math.min(i,c.length-1)]));
+ gl.uniform2f(th.u.R,cv.width,cv.height);gl.uniform2f(th.u.Sz,cv.width,cv.height);gl.uniform1f(th.u.T,th.ph);gl.uniform1f(th.u.K,1.6/Math.max(.2,TH.soft));gl.uniform1f(th.u.G,TH.grain);gl.uniform1f(th.u.M,0);gl.uniform1f(th.u.MODE,p.mode||0);
+ while(q.length<8)q.push(1);gl.uniform1fv(th.u['Q[0]'],new Float32Array(q));gl.uniform1i(th.u.N,Math.max(2,c.length));gl.uniform3fv(th.u['P[0]'],new Float32Array(f));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ /* every third frame (or on a change) the map is drawn once more into a tiny texture and read back for the dots */
+ if(TH.dots&&th.fv&&(force||th.n++%3===0)){gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);gl.viewport(0,0,th.fw,th.fh);gl.uniform2f(th.u.Sz,th.fw,th.fh);gl.uniform1f(th.u.M,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.readPixels(0,0,th.fw,th.fh,gl.RGBA,gl.UNSIGNED_BYTE,th.fv);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(th.u.M,0);gl.uniform2f(th.u.Sz,cv.width,cv.height)}}
+function thLoop(now){th.raf=0;if(!S.thermal||!th.gl)return;
+ if(!th.last||now-th.last>=33){thTick(th.last?Math.min(.2,(now-th.last)/1000):0);th.ph+=(th.last?Math.min(.1,(now-th.last)/1000):0)*TH.speed;th.last=now;thDraw()}
+ th.raf=requestAnimationFrame(thLoop)}
+function thermalApply(){var r=document.documentElement,cv=document.getElementById('thfx');
+ if(S.thermal)r.dataset.thermal='1';else delete r.dataset.thermal;
+ if(TH.tone==='auto')delete r.dataset.tone;else r.dataset.tone=TH.tone;
+ if(!cv)return;cv.style.opacity=TH.int;cv.style.mixBlendMode=TH.blend;
+ if(S.thermal&&thInit()){if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)thDraw(true);else if(!th.raf)th.raf=requestAnimationFrame(thLoop)}
+ else{if(th.raf)cancelAnimationFrame(th.raf);th.raf=0;th.last=0}}
+window.addEventListener('resize',function(){thSize();if(S.thermal)thDraw(true)});
+/* what the dots need: a smooth sample of the map, and colours picked from the same palette */
+function thSample(x,y){var w=th.fw,hh=th.fh,gx=x*w-.5,gy=(1-y)*hh-.5,x0=Math.floor(gx),y0=Math.floor(gy),fx=gx-x0,fy=gy-y0;
+ function g(a,b){a=a<0?0:a>=w?w-1:a;b=b<0?0:b>=hh?hh-1:b;return th.fv[(b*w+a)*4]}
+ return ((g(x0,y0)*(1-fx)+g(x0+1,y0)*fx)*(1-fy)+(g(x0,y0+1)*(1-fx)+g(x0+1,y0+1)*fx)*fy)/255}
+function thQ(c,q){var n=c.length,r=[],i;if(q&&q.length===n)return q;for(i=0;i<n;i++)r.push(n>1?i/(n-1):0);return r}
+function thRamp(v,c,q){q=thQ(c,q);var n=Math.max(2,c.length),col=thRgb(c[0]),i,k,nx,a,b;for(i=1;i<n;i++){a=q[i-1];b=q[Math.min(i,q.length-1)];k=b>a?Math.min(1,Math.max(0,(v-a)/(b-a))):(v>=b?1:0);k=k*k*(3-2*k);nx=thRgb(c[Math.min(i,c.length-1)]);col=[col[0]+(nx[0]-col[0])*k,col[1]+(nx[1]-col[1])*k,col[2]+(nx[2]-col[2])*k]}return col}
+function thDotInfo(){if(!S.thermal||!TH.dots||!th.fv||!th.gl)return null;var cu=thCur(),lut=[],k,r;
+ for(k=0;k<12;k++){r=thRamp((k+.5)/12,cu.c,cu.q);lut.push('rgb('+Math.round(r[0]*255)+','+Math.round(r[1]*255)+','+Math.round(r[2]*255)+')')}
+ return {lut:lut,shift:TH.dshift,size:TH.dsize,alpha:TH.dalpha}}
+
+
 /* glowing dot grid: 1 = two points wander on their own, 2 = spreads from the pointer */
 (function(){
  var cv=document.getElementById('bgfx'),c=cv.getContext('2d'),W=0,H=0,pts=[],last=0,still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -453,7 +577,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   pts=pts.filter(function(p){return now-p.t<life});
   if(S.bg===2){src=pts;if(!src.length)return}else{wander(t,now,life);src=ap[0].concat(ap[1])}
   /* trail points closer than 45px add nothing visible: skip them. Dots are then filled in one go per opacity step */
-  var th=[],j,l=null,B=[],Q=20;for(j=src.length-1;j>=0;j--)if(!l||Math.hypot(src[j].x-l.x,src[j].y-l.y)>45){l=src[j];th.push(l)}src=th;
+  var th=[],j,l=null,B=[],Q=20,TD=thDotInfo();for(j=src.length-1;j>=0;j--)if(!l||Math.hypot(src[j].x-l.x,src[j].y-l.y)>45){l=src[j];th.push(l)}src=th;
   c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--tx').trim();var AL=isPc()?ALPHA_PC:ALPHA,A=AL[S.th]||AL.grey;
   for(y=G/2;y<H;y+=G)for(x=G/2;x<W;x+=G){var gx=x/18,gy=y/18;v=0;
    var wob=blocky?1:.55+noise(gx/4,gy/4,t*.8)*.9,on=!blocky||noise(Math.floor(gx/(5*sc))*.9,Math.floor(gy/(3*sc))*.9,t*1.6)>.45;
@@ -461,8 +585,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
     if(grows)q=(1-d/((50+age*260)*sc))*(1-age)*1.6;else q=(1-d/((blocky?220:170)*sc))*(1-age)*(blocky?1.5:1.3);
     if(q>v)v=q}
    v=Math.min(1,v);
-   if(v<.04)continue;var s=Math.ceil(v*Q);(B[s]||(B[s]=[])).push(x,y,.6+v*(o.r-.6))}
-  B.forEach(function(a,s){var i,r;c.globalAlpha=A*s/Q;c.beginPath();for(i=0;i<a.length;i+=3){r=a[i+2];c.moveTo(a[i]+r,a[i+1]);c.arc(a[i],a[i+1],r,0,6.2832)}c.fill()});
+   if(v<.04)continue;var s=Math.ceil(v*Q),rr=.6+v*(o.r-.6),kk=0;if(TD){var f=thSample(x/W,y/H);rr*=Math.max(.15,1+TD.size*(f-.5)*2);kk=Math.min(11,Math.max(0,Math.floor((f+TD.shift)*12)))}var bi=s*12+kk;(B[bi]||(B[bi]=[])).push(x,y,rr)}
+  B.forEach(function(a,bi){var i,r,s=Math.floor(bi/12);c.globalAlpha=Math.min(1,A*s/Q*(TD?TD.alpha:1));if(TD)c.fillStyle=TD.lut[bi%12];c.beginPath();for(i=0;i<a.length;i+=3){r=a[i+2];c.moveTo(a[i]+r,a[i+1]);c.arc(a[i],a[i+1],r,0,6.2832)}c.fill()});
   c.globalAlpha=1}
  /* web runs up to 60 frames a second; phones stay lighter on the battery */
  function loop(now){if(now-last>(isPc()?14:45)){last=now;draw(still&&S.bg!==2?0:now)}requestAnimationFrame(loop)}
