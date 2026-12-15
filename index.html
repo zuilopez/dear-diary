@@ -176,6 +176,7 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .hint:empty{display:none}
 .inw .cl.hint .hl{color:var(--lt);font-size:11px}
 .inw .cl{justify-content:flex-end}
+.B.loff{padding-bottom:0}.loff .inw{margin-bottom:0}
 .pc.zen .cl.hint{visibility:visible}
 </style></head><body>
 <canvas id="bgfx" aria-hidden="true"></canvas>
@@ -186,13 +187,16 @@ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'
 function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:ld('dl_bg',1),rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),edits:ld('dl_edits',[]),ed:null,edTags:[],keys:[],sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),find:'',ph:''};
-var wide=window.matchMedia('(min-width:641px)');
+var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
+function centered(){return wide.matches||fine.matches}
 var PH=['what did you just finish','done anything this hour','what happened a while ago','jot it down before it slips','what got done since last time','a few minutes ago, you...','earlier today, you...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
 nextPh();
 var MAC=/Mac/.test(navigator.platform);
 /* web: Ctrl F (Cmd F on a Mac) jumps to the search box */
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyF'||!wide.matches||!S.cfg||S.setup)return;e.preventDefault();unzen();if(S.view!=='log'){S.view='log';render()}window.scrollTo(0,0);var f=document.getElementById('find');if(f){f.focus();f.select()}});
+/* Ctrl L (Cmd L on a Mac) turns Log on or off */
+document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyL'||!S.cfg||S.setup)return;e.preventDefault();unzen();toggleLog()});
 /* tag editing needs the newer sheet script, which marks every row with v:2 */
 function canEdit(){return S.rows.some(function(r){return r.v>=2})}
 function ek(at,text){return at+'|'+text}
@@ -201,9 +205,10 @@ var zt=0;S.zen=wide.matches;if(S.zen)S.diary=false;
 function zenNow(){return !!(S.zen&&wide.matches&&S.cfg&&!S.setup&&S.view==='log')}
 function unzen(){clearTimeout(zt);if(!S.zen)return;S.zen=false;var a=document.getElementById('app');if(!a.classList.contains('zen'))return;a.classList.remove('zen');a.classList.add('unz');setTimeout(function(){a.classList.remove('unz')},700)}
 /* web with Log off: the typing line sits at the middle of the screen; search stays at the top */
-function place(){var a=document.getElementById('app'),w=a.querySelector('.inw');if(!w)return;var s=w.querySelector('.srch'),q=w.querySelector('#q');w.style.marginTop='';s.style.marginTop='';if(!a.classList.contains('loff'))return;
- var c=getComputedStyle(q),mid=q.getBoundingClientRect().top+window.scrollY+parseFloat(c.paddingTop)+parseFloat(c.lineHeight)/2,b=parseFloat(getComputedStyle(w).marginTop),m=Math.max(0,b+window.innerHeight/2-mid);
- w.style.marginTop=m+'px';s.style.marginTop=(b-m)+'px'}
+function place(){var a=document.getElementById('app'),w=a.querySelector('.inw');if(!w)return;var s=w.querySelector('.srch'),q=w.querySelector('#q'),ib=w.querySelector('.inb');w.style.marginTop='';s.style.marginTop='';ib.style.marginTop='';if(!a.classList.contains('loff'))return;
+ var c=getComputedStyle(q),mid=q.getBoundingClientRect().top+window.scrollY+parseFloat(c.paddingTop)+parseFloat(c.lineHeight)/2;
+ if(a.classList.contains('pc')){var b=parseFloat(getComputedStyle(w).marginTop),m=Math.max(0,b+window.innerHeight/2-mid);w.style.marginTop=m+'px';s.style.marginTop=(b-m)+'px'}
+ else ib.style.marginTop=Math.max(0,window.innerHeight/2-mid)+'px'}
 var DOW=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 function p2(n){return (n<10?'0':'')+n}
 function norm(r){var d=new Date(r.at);return {d:d,text:String(r.text||''),tags:String(r.tags||'').split(',').map(function(t){return t.trim()}).filter(Boolean),pend:!!r.pend}}
@@ -307,11 +312,11 @@ function listView(){var o='';S.keys=[];
   o+='</section>'});
  return o}
 function render(keep){
- apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(wide.matches&&!S.diary&&S.view==='log'?' loff':'');
+ apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(centered()&&!S.diary&&S.view==='log'?' loff':'');
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.08</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.09</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
   tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
