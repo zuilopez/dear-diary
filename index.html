@@ -330,7 +330,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.11</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal?' · '+esc(TH.cyc=='off'?thPal().name:'auto'):''))+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.12</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):''))+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
   tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
@@ -494,11 +494,13 @@ var THFS=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','
 ' for(int i=1;i<8;i++){if(i>=N)break;col=mix(col,P[i],smoothstep(Q[i-1],Q[i],v));}',
 ' col+=(h(gl_FragCoord.xy+fract(T)*100.0)-0.5)*G;',
 ' gl_FragColor=vec4(col,1.0);}'].join('\n');
-function thInit(){if(th.gl)return true;var cv=document.getElementById('thfx');if(!cv||th.fail)return false;
- var gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');if(!gl){th.fail=true;return false}
- function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+function thErr(m){th.err=m;var l=document.getElementById('thm');if(l)l.textContent='Thermal · lỗi: '+m}
+function thInit(){if(th.gl)return true;var cv=document.getElementById('thfx');if(!cv){thErr('thiếu canvas');return false}if(th.fail)return false;
+ var gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');if(!gl){th.fail=true;thErr('không có WebGL');return false}
+ cv.addEventListener('webglcontextlost',function(ev){ev.preventDefault();thErr('WebGL bị ngắt')});
+ function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))thErr('shader '+String(gl.getShaderInfoLog(o)||'').replace(/\s+/g,' ').slice(0,90));return o}
  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,THFS));gl.linkProgram(pr);
- if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){th.fail=true;return false}
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){th.fail=true;if(!th.err)thErr('link '+String(gl.getProgramInfoLog(pr)||'').slice(0,90));return false}
  gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  var a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  ['R','Sz','T','K','G','M','MODE','N','P[0]','Q[0]'].forEach(function(n){th.u[n]=gl.getUniformLocation(pr,n)});
