@@ -190,7 +190,6 @@ html[data-thermal][data-tone=dark]{--tx:#141010;--mut:#3d2e28;--lt:#5d4b43;--ln:
 html[data-thermal] .top{background:transparent}
 html[data-thermal] .top::before{display:none}
 html[data-thermal] .top::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:-70px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent);pointer-events:none}
-#thname{position:fixed;z-index:5;left:50%;bottom:64px;transform:translateX(-50%);font:11px/1 var(--f);letter-spacing:.18em;text-transform:uppercase;color:var(--tx);opacity:0;pointer-events:none}#thname.on{animation:thn 3.2s ease-out}@keyframes thn{0%{opacity:0}12%{opacity:.85}70%{opacity:.85}100%{opacity:0}}
 </style></head><body>
 <canvas id="thfx" aria-hidden="true"></canvas>
 <canvas id="bgfx" aria-hidden="true"></canvas>
@@ -330,7 +329,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.12</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):''))+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.13</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):''))+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
   tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
@@ -457,7 +456,7 @@ var THPAL=[['#1b1d52','#5a2d82','#b3201a','#ff5a1f','#ffb27d','#f2e6d3'],
  ['#1360d0','#0bafbb','#7ccf52','#ffee00','#fce9da'],
  ['#5a6b7c','#4f547d','#964e7e','#e24fa8','#fdbeb0','#fff0e4'],
  ['#080a17','#631c58','#b15ed1','#ff2fc8','#ace45f','#e4def7']];
-var TH={int:1,blend:'normal',speed:.2,soft:1.65,grain:0,tone:'auto',pi:0,dots:true,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'smooth',sec:15,inv:false,
+var TH={int:1,blend:'normal',speed:.1,soft:1.65,grain:0,tone:'auto',pi:0,dots:true,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'smooth',sec:15,inv:false,
  pals:STY.map(function(n,i){return {name:n,mode:0,c:THPAL[i].slice()}})};
 var THDEF=JSON.stringify(TH);
 
@@ -519,17 +518,15 @@ function thPal(){return TH.pals[TH.pi]||TH.pals[0]}
 th.ct=0;th.ci=0;th.nx=1;th.f=0;
 function thHex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(1,v))*255).toString(16)).slice(-2)}).join('')}
 function thPick(){var n=TH.pals.length;if(n<2)return th.ci;if(TH.cyc==='random'){var k;do{k=Math.floor(Math.random()*n)}while(k===th.ci);return k}return (th.ci+1)%n}
-function thJump(i){if(i>=TH.pals.length)i=0;TH.pi=i;th.shown=-1;thLabel((TH.pals[i]||{}).name||'');th.ci=i;th.ct=0;th.f=0;th.nx=thPick()}
+function thJump(i){if(i>=TH.pals.length)i=0;TH.pi=i;th.shown=-1;th.ci=i;th.ct=0;th.f=0;th.nx=thPick()}
 /* the colours on screen now: the chosen palette, or a blend towards the next one while cycling */
 function thCur(){var r=thCur0();if(!TH.inv)return r;return {c:r.c.slice().reverse(),q:r.q.map(function(x){return 1-x}).reverse()}}
 function thCur0(){if(th.ci>=TH.pals.length)th.ci=0;if(th.nx>=TH.pals.length)th.nx=thPick();var a=TH.pals[th.ci]||TH.pals[0];if(TH.cyc==='off'||TH.pals.length<2){a=TH.pals[TH.pi]||TH.pals[0];return {c:a.c,q:thQ(a.c,a.q)}}
  if(th.f<=0)return {c:a.c,q:thQ(a.c,a.q)};var b=TH.pals[th.nx]||a,i,r=[],qq=[];for(i=0;i<8;i++){var x=thRamp(i/7,a.c,a.q),y=thRamp(i/7,b.c,b.q);r.push(thHex([x[0]+(y[0]-x[0])*th.f,x[1]+(y[1]-x[1])*th.f,x[2]+(y[2]-x[2])*th.f]));qq.push(i/7)}return {c:r,q:qq}}
-function thLabel(n){var el=document.getElementById('thname');if(!el){el=document.createElement('div');el.id='thname';document.body.appendChild(el)}
- el.textContent=n;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 th.shown=-1;
 function thTick(dt){if(TH.cyc==='off'||TH.pals.length<2){th.f=0;return}th.ct+=dt;var L=Math.max(5,TH.sec);
  if(th.ct>=L){th.ct-=L;th.ci=th.nx;th.nx=thPick();if(th.ci>=TH.pals.length)th.ci=0}
- var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);var sh=f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;if(th.onpi)th.onpi()}if(f>0&&th.shown!==th.nx){th.shown=th.nx;thLabel((TH.pals[th.nx]||{}).name||'')}}
+ var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);var sh=f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;if(th.onpi)th.onpi()}}
 function thDraw(force){var gl=th.gl;if(!gl)return;var cv=gl.canvas,p=thPal(),cu=thCur(),c=cu.c.slice(0,8),q=cu.q.slice(0,8),f=[],i;
  for(i=0;i<8;i++)f=f.concat(thRgb(c[Math.min(i,c.length-1)]));
  gl.uniform2f(th.u.R,cv.width,cv.height);gl.uniform2f(th.u.Sz,cv.width,cv.height);gl.uniform1f(th.u.T,th.ph);gl.uniform1f(th.u.K,1.6/Math.max(.2,TH.soft));gl.uniform1f(th.u.G,TH.grain);gl.uniform1f(th.u.M,0);gl.uniform1f(th.u.MODE,p.mode||0);
