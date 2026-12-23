@@ -42,7 +42,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Web (từ v1.12: nút Thermal báo "lỗi: ..." nếu WebGL không chạy). (từ v1.10): nút Thermal trong menu (dưới Dark) bật nền gradient động (WebGL) đè lên màu theme, mặc định TẮT. Có 7 bảng màu (Flow, Body, Red World, Embrace, Doll, Sunflower, Horizon), tự đổi mượt mỗi 15 giây, (từ v1.13: không còn chữ tên bảng khi đổi). Hạt nền đổi màu và cỡ theo bản đồ gradient. Thông số lấy từ demo của Luiz (từ v1.11: độ đậm 1, to/mềm 1.65, tốc độ 0.1 (từ v1.13), hạt nhiễu 0, chấm lệch -0.5, cỡ 1.15, đậm 1.2); chữ theo theme. Muốn đổi bảng màu/thông số: sửa `THPAL` và `TH` trong khối `Thermal` của `index.html`. Không có panel chỉnh trong app (chỉnh ở demo).
 
 ## Map và Thermal (từ v1.14, thay mô tả Thermal ở trên)
-- Chỉ có trên PC (`wide.matches`, ≥641px). Điện thoại không có map, không có nút Thermal.
+- Chỉ có trên máy tính (`moving()`: cửa sổ ≥641px VÀ có chuột). Từ v1.15 điện thoại (cả khi xoay ngang) chỉ có 3 theme Light / Grey / Dark, nền trơn hoàn toàn: không map, không Thermal, không chấm nền, không nút Dots, cho nhẹ.
 - MAP = texture động (WebGL), luôn chạy dù Thermal tắt; khi đó lấy tông xám của theme (`THGREY`). THERMAL = bật màu. `mapOn()` có map, `thOn()` có màu.
 - Menu texture cạnh nút Thermal: Off / Auto / 20 kiểu (`THTEX`). Auto (mặc định) đổi kiểu mỗi lần mở app hoặc bấm lại Auto. Lựa chọn lưu ở `dl_tex`. Mỗi texture là một shader riêng, chỉ build khi dùng.
 - 31 bảng màu (`THSET`), tự đổi mượt mỗi 15 giây, tốc độ 0.05; tốc độ / cỡ riêng từng texture ở `TH.ts` / `TH.sc`. Texture có màu riêng (tham số thứ 5) bắt đầu bằng bảng của nó.

@@ -180,7 +180,7 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc.zen .cl.hint{visibility:visible}
 
 /* Thermal menu item: phone grid pushes Line, Log and the sync line one row down; on PC it sits under Dark */
-.n-thm{white-space:nowrap;grid-area:3/1/4/4}.n-ln{grid-area:4/1/5/4}.n-dy{grid-area:5/1/6/4}.n-st{grid-area:6/1/7/5}
+.n-thm{white-space:nowrap}
 .pc .n-thm{grid-area:10/5}
 /* Thermal layer: lies over the theme colour, under the dots */
 #thfx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;display:none}
@@ -219,6 +219,8 @@ function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:ld('dl_bg',1),rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),edits:ld('dl_edits',[]),ed:null,edTags:[],keys:[],sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),find:'',ph:''};
 var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
+/* moving backgrounds are for computers: a wide window and a mouse, so a phone held sideways stays plain too */
+function moving(){return wide.matches&&fine.matches}
 function centered(){return wide.matches||fine.matches}
 var PH=['what did you just finish','done anything this hour','what happened a while ago','jot it down before it slips','what got done since last time','a few minutes ago, you...','earlier today, you...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
@@ -349,7 +351,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.14</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(wide.matches?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(wide.matches?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.15</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
@@ -587,7 +589,7 @@ function thLoop(now){th.raf=0;var iv=now-(th.pv||now);th.pv=now;if(iv>0&&iv<200)
  if(!th.last||now-th.last>=(th.slow?30:12)){thTick(th.last?Math.min(.2,(now-th.last)/1000):0);th.ph+=(th.last?Math.min(.1,(now-th.last)/1000):0)*TH.speed*(TH.ts[TH.tex]||1);th.last=now;thDraw()}
  th.raf=requestAnimationFrame(thLoop)}
 /* the map moves with Thermal on or off; Thermal only adds the colours, without it the map takes the greys of the theme */
-function mapOn(){return wide.matches&&TH.tsel!=='off'}
+function mapOn(){return moving()&&TH.tsel!=='off'}
 function thOn(){return S.thermal&&mapOn()}
 var THGREY={light:['#e0e0e1','#f6f6f6','#ffffff'],grey:['#c4c4c7','#dcdcde','#efeff0'],dark:['#0e0e0e','#1b1b1b','#323232']};
 function thermalApply(){thTone();if(mapOn())document.documentElement.dataset.map=1;else delete document.documentElement.dataset.map;var r=document.documentElement,cv=document.getElementById('thfx');
@@ -641,8 +643,9 @@ function thDotInfo(){if(!thOn()||!TH.dots||!th.fv||!th.gl)return null;var cu=thC
    if(v<.04)continue;var s=Math.ceil(v*Q),rr=.6+v*(o.r-.6),kk=0;if(TD){var f=thSample(x/W,y/H);rr*=Math.max(.15,1+TD.size*(f-.5)*2);kk=Math.min(11,Math.max(0,Math.floor((f+TD.shift)*12)))}var bi=s*12+kk;(B[bi]||(B[bi]=[])).push(x,y,rr)}
   B.forEach(function(a,bi){var i,r,s=Math.floor(bi/12);c.globalAlpha=Math.min(1,A*s/Q*(TD?TD.alpha:1));if(TD)c.fillStyle=TD.lut[bi%12];c.beginPath();for(i=0;i<a.length;i+=3){r=a[i+2];c.moveTo(a[i]+r,a[i+1]);c.arc(a[i],a[i+1],r,0,6.2832)}c.fill()});
   c.globalAlpha=1}
- /* web runs up to 60 frames a second; phones stay lighter on the battery */
- function loop(now){if(now-last>(isPc()?14:45)){last=now;draw(still&&S.bg!==2?0:now)}requestAnimationFrame(loop)}
+ /* web runs up to 60 frames a second; phones have no moving background at all */
+ var on=true;if(wide.addEventListener)wide.addEventListener('change',function(){if(moving()&&!on){on=true;requestAnimationFrame(loop)}});
+ function loop(now){if(!moving()){on=false;c.clearRect(0,0,W,H);return}if(now-last>(isPc()?14:45)){last=now;draw(still&&S.bg!==2?0:now)}requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
 })();
 render();if(S.cfg)flush().then(load);
