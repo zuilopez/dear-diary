@@ -142,7 +142,7 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .top .n-ln{grid-area:10/9;justify-self:end}
 .pc .srch{grid-column:1;grid-row:1;align-self:start;position:relative;top:-84px;margin:0}
 .pc .srch input{font-size:12px}
-.pc .inb{grid-column:4 / -1;grid-row:1;text-align:center}
+.pc .inb{grid-column:1 / -1;grid-row:1;text-align:center}
 .pc .fld textarea,.pc .ent{font-size:32px}
 .pc h2.wd{grid-column:1 / 4}
 .pc .dt{grid-column:4}
@@ -184,12 +184,30 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .n-thm{grid-area:10/5}
 /* Thermal layer: lies over the theme colour, under the dots */
 #thfx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;display:none}
-html[data-thermal] #thfx{display:block}
+html[data-map] #thfx{display:block}
 html[data-thermal][data-tone=light]{--tx:#f4efe9;--mut:#d0c6bc;--lt:#a89d93;--ln:rgba(255,255,255,.28)}
 html[data-thermal][data-tone=dark]{--tx:#141010;--mut:#3d2e28;--lt:#5d4b43;--ln:rgba(0,0,0,.28)}
-html[data-thermal] .top{background:transparent}
-html[data-thermal] .top::before{display:none}
-html[data-thermal] .top::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:-70px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent);pointer-events:none}
+html[data-map] .top{background:transparent}
+html[data-map] .top::before{display:none}
+html[data-map] .top::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:-70px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent);pointer-events:none}
+/* Thermal: 1 = main text, 2 = secondary, 3 = faint. Colours and blend modes come from the group (light or dark) of the palette on screen.
+   The menu is its own layer, so its secondary and faint items sit in copies that blend as a whole */
+html[data-thermal] :is(.tm,.cnt,.empty,.eh,.tg span:not(.on),.tx a,.ent button,.inw .cl button:not(.on):not(.hl)){mix-blend-mode:var(--b2);color:var(--c2)}
+html[data-thermal] :is(.pc .tg .add,.inw .cl .hl,.fld textarea:placeholder-shown,.srch input:placeholder-shown,.cl .ti:placeholder-shown){mix-blend-mode:var(--b3);color:var(--c3)}
+html[data-thermal] :is(.fld textarea,.srch input,.cl .ti)::placeholder{color:var(--c3);opacity:1}
+html[data-thermal] .pend .tm::after,html[data-thermal] .nt{color:inherit}
+html[data-thermal] .top:not(.tb) :is(.off,.ver,.n-st){visibility:hidden}
+html[data-thermal] .tb{pointer-events:none}
+html[data-thermal] .tb.g2{mix-blend-mode:var(--b2)}html[data-thermal] .tb.g3{mix-blend-mode:var(--b3)}
+html[data-thermal] .tb::before,html[data-thermal] .tb::after{display:none}
+html[data-thermal] .tb.g2>:not(.n-st),html[data-thermal] .tb.g3>:is(.logo,.sel,.n-st){visibility:hidden}
+html[data-thermal] .tb.g2 .n-st{color:var(--c2)}html[data-thermal] .tb.g3 :is(.off,.ver){color:var(--c3)}
+html[data-thermal] .tb.g2 .n-st button,html[data-thermal] .tb.g3 .off{pointer-events:auto}
+/* texture menu, beside Thermal */
+.n-txw{position:relative;grid-area:10/6}.n-txw button{white-space:nowrap}
+.txl{position:absolute;left:-10px;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;background:var(--veil,var(--bg));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.txl button{padding:1px 0;opacity:.72}.txl button:hover,.txl button:focus-visible{opacity:1}.txl button.on{opacity:1;text-decoration:underline;text-underline-offset:4px}
+html[data-thermal] .tb .n-txw{visibility:hidden}
 </style></head><body>
 <canvas id="thfx" aria-hidden="true"></canvas>
 <canvas id="bgfx" aria-hidden="true"></canvas>
@@ -210,6 +228,8 @@ var MAC=/Mac/.test(navigator.platform);
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyF'||!wide.matches||!S.cfg||S.setup)return;e.preventDefault();unzen();if(S.view!=='log'){S.view='log';render()}window.scrollTo(0,0);var f=document.getElementById('find');if(f){f.focus();f.select()}});
 /* Ctrl L (Cmd L on a Mac) turns Log on or off */
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyL'||!S.cfg||S.setup)return;e.preventDefault();unzen();toggleLog()});
+/* Ctrl G (Cmd G on a Mac) switches between the log and the graph */
+document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyG'||!S.cfg||S.setup)return;e.preventDefault();unzen();closeEdit();S.view=S.view==='graph'?'log':'graph';render()});
 /* tag editing needs the newer sheet script, which marks every row with v:2 */
 function canEdit(){return S.rows.some(function(r){return r.v>=2})}
 function ek(at,text){return at+'|'+text}
@@ -329,7 +349,8 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.13</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):''))+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.14</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(wide.matches?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(wide.matches?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+[1,2].map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
   tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
@@ -341,6 +362,7 @@ function render(keep){
  app.innerHTML=o;var q=document.getElementById('q');if(q){grow(q);place();if(keep&&!fs)q.focus({preventScroll:true})}
  var fi=document.getElementById('find');if(fi&&fs){fi.focus();fi.setSelectionRange(fs[0],fs[1])}var e2=document.getElementById('ei');if(e2){e2.value=ev;if(ef)e2.focus({preventScroll:true})}reveal();
  var gc=document.getElementById('gc');if(gc)graph(gc,document.getElementById('gcap'),allRows(),function(t){S.sel={};S.sel[t]=1;S.view='log';S.diary=true;sv('dl_diary',true);render()})}
+document.addEventListener('animationend',function(e){if(e.target.classList&&e.target.classList.contains('reveal'))e.target.classList.remove('reveal')});
 /* turning Log on: day headers and entries drop in one after another, top first */
 function reveal(){if(!S.anim)return;S.anim=false;[].forEach.call(document.querySelectorAll('.day .hd,.day .e'),function(el,i){el.classList.add('reveal');el.style.animationDelay=(S.wait||0)+Math.min(i*90,1800)+'ms'});S.wait=0}
 /* Log on/off. Web: the input slides up, then the list drops in; off folds the list, then the input slides back to the middle.
@@ -351,7 +373,7 @@ function toggleLog(){if(S.folding)return;closeEdit();var still=window.matchMedia
   var to=box&&document.querySelector('.inb');if(to&&to.animate){var d=from-to.getBoundingClientRect().top;if(d)to.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:500,easing:'ease-in-out'})}}
  var els=[].slice.call(document.querySelectorAll('.day .hd,.day .e')).reverse();
  if(!S.diary||still||!els.length||!els[0].animate){swap();return}
- var btn=document.getElementById('dy');btn.textContent='Log off';btn.className='n-dy off';
+ [].forEach.call(document.querySelectorAll('#dy'),function(b){b.textContent='Log off';b.className='n-dy off'});
  S.folding=true;var last=0;els.forEach(function(el,i){var wait=Math.min(i*25,150);last=Math.max(last,wait);el.classList.remove('reveal');el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],{duration:180,delay:wait,easing:'ease-in',fill:'forwards'})});
  setTimeout(swap,last+190)}
 function grow(q){var e=!q.value;if(e)q.value=q.placeholder;q.style.height='auto';q.style.height=q.scrollHeight+'px';if(e)q.value=''}
@@ -411,7 +433,7 @@ function toggleLast(t){var L=S.last;if(!L)return;var r=lastRow(),tags=(r?r.tags:
  render(true)}
 /* once the sheet row exists, make sure it carries the tags picked meanwhile */
 function syncLast(){var L=S.last,r=L&&lastRow();if(r&&!r.pend&&r.tags.slice().sort().join()!==L.tags.slice().sort().join())queueLast(r,L.tags)}
-function save(){var v=S.draft.trim();if(!v)return;hashTags(v).forEach(function(t){S.sel[t]=1});v=v.replace(HASH,'$1').replace(/[ \t]{2,}/g,' ').trim()||v;var ni=document.getElementById('ni'),nv=ni&&ni.value.trim().toLowerCase().replace(/^#/,'').replace(/[^\w-]/g,'');if(nv)S.sel[nv]=1;
+function save(){var v=S.draft.trim();if(!v)return;hashTags(v).forEach(function(t){S.sel[t]=1});v=v.replace(HASH,'$1$2').replace(/[ \t]{2,}/g,' ').trim()||v;var ni=document.getElementById('ni'),nv=ni&&ni.value.trim().toLowerCase().replace(/^#/,'').replace(/[^\w-]/g,'');if(nv)S.sel[nv]=1;
  var at=new Date().toISOString();S.last={at:at,text:v,tags:Object.keys(S.sel)};S.pend.push({at:at,text:v,tags:Object.keys(S.sel)});sv('dl_pend',S.pend);S.draft='';S.sel={};nextPh();render(true);
  flush().then(function(){if(!S.pend.length)return load()})}
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='q'){S.draft=t.value;if(t.value&&S.last){S.last=null;[].forEach.call(document.querySelectorAll('[data-sel]'),function(b){b.className=S.sel[b.dataset.sel]?'on':''})}grow(t);paintHint();clearTimeout(zt);if(S.zen&&t.value.trim())zt=setTimeout(unzen,2500)}
@@ -433,7 +455,7 @@ document.addEventListener('click',function(e){if(document.getElementById('app').
  if(t.id==='add'){save();return}
  if(t.id==='ln'){S.lines=!S.lines;sv('dl_ln',S.lines);render();return}
  if(t.id==='dy'){toggleLog();return}
- if(t.id==='thm'){S.thermal=!S.thermal;sv('dl_thermal',S.thermal);render();return}
+ if(t.id==='thm'){S.thermal=!S.thermal;if(S.thermal&&TH.tsel==='off'){TH.tsel='auto';txNext();thSave();if(th.onpi)th.onpi()}sv('dl_thermal',S.thermal);render();return}
  if(t.dataset.bg){S.bg=+t.dataset.bg;sv('dl_bg',S.bg);render();return}
  if(t.id==='rl'){flush().then(load);return}
  if(t.id==='setup'){S.setup=true;render();return}
@@ -448,71 +470,95 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.c
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 /* Thermal: animated heat-map gradient laid over the theme colour like a filter (WebGL).
    one look (Flow); the dots take their colour and size from the same map */
-var STY=['Flow','Body','Red World','Embrace','Doll','Sunflower','Horizon'];
-var THPAL=[['#1b1d52','#5a2d82','#b3201a','#ff5a1f','#ffb27d','#f2e6d3'],
- ['#1a1a2e','#395072','#d6342a','#f08a1c','#eaba48','#f3ecd8'],
- ['#080a0a','#1d6b3a','#a5384d','#ff3b2a','#ffe94a','#f2b6ea'],
- ['#fa4105','#347ac8','#52abaa','#67d192','#97ea40','#e6ff5a'],
- ['#1360d0','#0bafbb','#7ccf52','#ffee00','#fce9da'],
- ['#5a6b7c','#4f547d','#964e7e','#e24fa8','#fdbeb0','#fff0e4'],
- ['#080a17','#631c58','#b15ed1','#ff2fc8','#ace45f','#e4def7']];
-var TH={int:1,blend:'normal',speed:.1,soft:1.65,grain:0,tone:'auto',pi:0,dots:true,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'smooth',sec:15,inv:false,
- pals:STY.map(function(n,i){return {name:n,mode:0,c:THPAL[i].slice()}})};
-var THDEF=JSON.stringify(TH);
-
+var THSET=[["Flow", ["#1b1d52", "#5a2d82", "#b3201a", "#ff5a1f", "#ffb27d", "#f2e6d3"]], ["Body", ["#2a0c4f", "#a02a6a", "#ff4d3a", "#ff9a3c", "#ffe08a"]], ["Red World", ["#3d6ff6", "#7277fc", "#aa63da", "#d73394", "#f70026", "#fd2100"]], ["Embrace", ["#e6a192", "#dc8bcc", "#cd75f4", "#b563fc", "#9b51ea", "#8643bb", "#6f3b75", "#5f382a"]], ["Sunflower", ["#ffcb60", "#f2a048", "#db7128", "#9a4119", "#5a240d"]], ["Horizon", ["#2f7fd0", "#7cc0ec", "#d6eff4", "#5fd8cc", "#10a7a0"]], ["GTA 6 logo gradient", ["#ff9347", "#ff726a", "#f143a2", "#c739c3", "#6c43c2", "#335dce"]], ["Neon cobalt, magenta, and red", ["#3d6ff6", "#7277fc", "#aa63da", "#d73394", "#f70026", "#fd2100"]], ["Violet to pink sunset", ["#2c0090", "#4d0baa", "#7927ec", "#aa46ff", "#d55df0", "#f677b0", "#ff8f92", "#fda6b5"]], ["GTA 6 Trailer 2 pastel skyline", ["#74adc8", "#b7b6dc", "#f8c2c8", "#f3ecdc", "#9fd3c8", "#5fb3b0"]], ["GTA 6 gas station getaway at dusk", ["#4b3c79", "#62599b", "#8f76c1", "#c28aca", "#f79ac9"]], ["Vice City neon and police lights", ["#f15596", "#bc344e", "#1c0a12", "#2a2058", "#646ee4"]], ["GTA 6 Trailer 1 Art Deco sunset", ["#864777", "#d4879a", "#fea76e", "#a99ae2", "#8f6ccc"]], ["GTA 6 Launch Trailer sunset", ["#bf8ebd", "#de93b6", "#f69f9f", "#ffbfa0", "#e85351"]], ["Setting sun over Leonida", ["#e42499", "#ff726b", "#ffbe92", "#7e36bc", "#00133a"]], ["Vice City postcard blue", ["#2f7fd0", "#7cc0ec", "#d6eff4", "#5fd8cc", "#10a7a0"]], ["Icy blue, pink, and cobalt", ["#b5d1f9", "#f8c0fe", "#feaaff", "#f78efd", "#a872fc", "#5253ff", "#2437ff"]], ["Peach to purple neon dusk", ["#e6a192", "#dc8bcc", "#cd75f4", "#b563fc", "#9b51ea", "#8643bb", "#6f3b75", "#5f382a"]], ["Leonida Keys shallows", ["#ecdcb4", "#94d6bd", "#6abcc9", "#4f86b8", "#2f6a8f"]], ["Leonida Keys sunlit reef", ["#dff2fb", "#46b9d3", "#018aa5", "#00527d", "#1e3a63"]], ["Grassrivers swamp sunset", ["#ffcb60", "#f2a048", "#db7128", "#9a4119", "#5a240d"]], ["Sphole pink", ["#180c1a", "#230d2b", "#4e539e", "#a7c8c2", "#a89f6a", "#9d3022", "#d45946", "#db5fa8"]], ["Sphole sky", ["#7ab8d2", "#9fc6bc", "#a4c16a", "#5c9a49", "#a6d0a3", "#94cd71", "#b1cdd5", "#c6d4df"]], ["Sphole navy", ["#392121", "#813025", "#c15142", "#ba76c3", "#5d3db5", "#170c14", "#1d2040", "#2d3b6c"]], ["Sphole olive", ["#b18e73", "#6e4444", "#684270", "#2f3169", "#993723", "#bf4226", "#7f4b27", "#3f3e20"]], ["Sphole rose", ["#9fad8a", "#bfcab0", "#aaba63", "#5c425e", "#c44230", "#924353", "#976080", "#b4a3a1"]], ["Heat glow", ["#0d0a12", "#241c5d", "#3b36c8", "#8f95f0", "#b8401c", "#ff6a1e", "#ffc27a"]], ["Metallic neon", ["#140d14", "#231b57", "#5b2396", "#b0228a", "#dc362e", "#9fae2e", "#eafcf2"]], ["Refracted glass", ["#0a0918", "#211c5d", "#4f2fa9", "#8b1fdd", "#b34b66", "#dd6828", "#ffb050"]], ["Space tunnel", ["#161540", "#282f92", "#563590", "#5e6fd2", "#8f6ca1", "#96a0df", "#eff0fa"]], ["Sphole red", ["#0c0a0b", "#25160f", "#631d17", "#b32e1f", "#d3431b", "#8c4644", "#714241"]]];
+var TH={tex:'flow',tsel:'auto',rot:-1,ts:{rain:.5,sphole:1},sc:{blackhole:1,sphole:1,glow:1,metal:1,glass:1,tunnel:1},int:1,blend:'normal',speed:.05,soft:1.65,tone:'auto',pi:0,dots:true,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'smooth',sec:15,inv:false,
+ tx:{l:{c1:'b',c2:'w',b2:'difference',c3:'w',b3:'difference'},d:{c1:'w',c2:'w',b2:'difference',c3:'w',b3:'difference'}},
+ pals:THSET.map(function(x){return {name:x[0],mode:0,c:x[1].slice()}})};
+(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot}})();
+/* a palette is light or dark by the brightness of its map, whose middle values fill most of the screen; a g of l or d on the palette overrides that */
+function thGrp(p){if(p.g)return p.g;var i,s=0,n=0;for(i=0;i<=20;i++){var v=i/20,w=Math.exp(-Math.pow((v-.5)/.28,2)),c=thRamp(v,p.c,p.q);s+=w*(.299*c[0]+.587*c[1]+.114*c[2]);n+=w}return p.g=s/n>.56?'l':'d'}
+/* text colours for the palette on screen */
+function thTone(){var st=document.documentElement.style,t=TH.tx[thGrp(thPal())],H={w:'#fff',b:'#000'},on=thOn(),v={'--tx':H[t.c1],'--c2':H[t.c2],'--b2':t.b2,'--c3':H[t.c3],'--b3':t.b3};v['--veil']=t.c1==='w'?'rgba(0,0,0,.42)':'rgba(255,255,255,.5)';Object.keys(v).forEach(function(k){if(on)st.setProperty(k,v[k]);else st.removeProperty(k)})}
 var th={gl:null,u:{},raf:0,last:0,ph:0,fail:false,fw:72,fh:45,fv:null,n:0};
-var THFS=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
-'uniform vec2 R;uniform vec2 Sz;uniform float T;uniform float K;uniform float G;uniform float M;uniform float MODE;uniform int N;uniform vec3 P[8];uniform float Q[8];',
-'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+/* textures for the moving map: name, note, body and, for fine detail, a larger drawing scale (.4 when left out). Each body gives a value 0..1 for p (y 0..1, x 0..asp); K is the scale, T the time */
+var THTEX={
+flow:['Flow','','vec2 uv=p*K;vec2 w=vec2(fbm(uv+vec2(0.0,T*0.35)),fbm(uv+vec2(5.2,1.3)-vec2(T*0.3,0.0)));return smoothstep(0.22,0.78,fbm(uv+2.2*w+vec2(T*0.12,-T*0.08)));'],
+ridged:['Ridged','Blender','vec3 q=vec3(mat2(0.8,0.6,-0.6,0.8)*p*K*2.3,T*1.3);q.xy+=0.7*(vec2(n3(q*1.3),n3(q*1.3+7.0))-0.5);float s=0.0,a=0.6;for(int i=0;i<4;i++){float r=1.0-abs(2.0*n3(q)-1.0);s+=a*r*r;q=vec3(mat2(0.8,0.6,-0.6,0.8)*q.xy*2.0+vec2(3.1,7.7),q.z*1.3+5.0);a*=0.42;}return smoothstep(0.15,0.88,s);'],
+voronoi:['Voronoi','Blender: Voronoi Texture, Smooth F1, Color','vec2 uv=p*K*3.6;vec2 g=floor(uv),f=uv-g;float s=0.0,w=0.0;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 b=vec2(float(i),float(j));vec2 r=b+0.5+0.45*sin(T*2.2+6.2832*h2(g+b))-f;float e=exp(-8.0*dot(r,r));s+=e*(0.5+0.5*sin(6.2832*h(g+b+vec2(5.0,23.0))+T*2.0));w+=e;}float ds=clamp(-log(w)/8.0,0.0,0.6);return 0.04+0.80*smoothstep(0.04,0.96,s/w)+0.75*(sqrt(ds)-0.22);'],
+bands:['Wave bands','Blender','vec2 uv=p*K;float d=fd(uv*1.6,T*0.9);return 0.5+0.5*sin((uv.x*0.8+uv.y)*7.0+d*9.0-T*3.0);',.7],
+rings:['Wave rings','Blender','vec2 q=(p-vec2(asp*0.5+0.18*sin(T*0.9),0.5+0.12*cos(T*0.7)))*K;float d=fd(q*1.8+4.0,T*0.8);return 0.5+0.5*sin(length(q)*13.0+d*6.0-T*4.0);',.7],
+magic:['Magic','Blender','vec2 q=p*K*3.2;float t=T*1.4;float x=sin((q.x+q.y)*1.3+t),y=cos((-q.x+q.y)*1.5-t*0.8),z=-cos((-q.x-q.y)*1.1+t*0.6);x=cos(x*2.2-y*2.0+z+t);y=sin(x*2.0+y*1.7-z-t*0.7);z=cos(-x*1.5+y*2.2+q.x*0.6);return 0.5+0.5*(x+y+z)/2.4;'],
+sparse:['Sparse','TouchDesigner','vec2 uv=p*K*2.9;uv+=0.5*(vec2(n3(vec3(uv,T)),n3(vec3(uv+5.0,T)))-0.5);vec2 g=floor(uv),f=uv-g;float s=0.0;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 b=vec2(float(i),float(j));vec2 o=h2(g+b);float d=length(b+0.5+0.6*sin(T*1.6+6.2832*o)-f);float w=max(0.0,1.0-d/1.5);s+=(h(g+b+vec2(31.0,11.0))*2.0-1.0)*w*w*(3.0-2.0*w);}return smoothstep(-0.8,0.8,s);'],
+alligator:['Alligator','TouchDesigner','vec3 q=vec3(p*K*2.4,T*1.2);float s=0.0,a=1.0;for(int k=0;k<3;k++){vec2 g=floor(q.xy),f=q.xy-g;float m1=0.0,m2=0.0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 b=vec2(float(i),float(j));vec2 o=h2(g+b);float d=length(b+0.5+0.4*sin(q.z*1.6+6.2832*o)-f);float w=max(0.0,1.0-d);w=w*w*(3.0-2.0*w)*(0.35+0.65*o.x);if(w>m1){m2=m1;m1=w;}else if(w>m2)m2=w;}s+=a*(m1-m2);q=vec3(q.xy*2.1+4.0,q.z+3.0);a*=0.45;}return smoothstep(0.02,0.85,s);'],
+curl:['Curl','TouchDesigner: curl noise','vec2 uv=p*K*1.2;for(int i=0;i<6;i++){vec3 q=vec3(uv*1.3,T*0.9);float e=0.12,a=n5(q+vec3(0.0,e,0.0))-n5(q-vec3(0.0,e,0.0)),b=n5(q+vec3(e,0.0,0.0))-n5(q-vec3(e,0.0,0.0));uv+=vec2(a,-b)/(2.0*e)*0.15;}return smoothstep(0.2,0.8,n5(vec3(uv*1.9,T*0.5)));'],
+liquid:['Turbulence','iterated sine domain warping','vec2 q=(p-vec2(asp*0.5,0.5))*K*2.6;float t=T*2.2;for(int i=1;i<6;i++){float k=float(i);q.x+=0.75/k*sin(k*1.25*q.y+t*0.9+k*1.7);q.y+=0.75/k*cos(k*1.25*q.x+t*0.7+k*0.9);}return pow(0.5+0.5*sin(q.x*1.1+q.y*1.4),1.5);'],
+current:['Ocean current','dye carried by a swirling flow','float o=0.0,ws=0.0;for(int k=0;k<2;k++){float c=T*1.1+float(k)*0.5,f=fract(c),id=floor(c)+float(k)*7.0;float w=1.0-abs(2.0*f-1.0);vec2 x=p*K*3.0;float dt=(0.7+f*1.1)*0.115;for(int i=0;i<14;i++){x-=vel(x,T*1.3)*dt;}vec2 y=x*vec2(0.75,1.5)+id*vec2(5.0,3.0);o+=w*(0.7*n5(vec3(y,id))+0.3*n5(vec3(y*2.3+4.0,id)));ws+=w;}return smoothstep(0.24,0.80,o/ws);',.6],
+blackhole:['Black hole','spiral infall','vec2 q=p-vec2(asp*0.5,0.5);q=mat2(0.94,0.34,-0.34,0.94)*q;q.y*=1.4;float r=length(q)*K+0.0001,l=log(r);float a=atan(q.y,q.x)-l*2.1-0.16/(r+0.12)+T*3.0;float fl=l+T*4.5;vec2 e=vec2(cos(a),sin(a));float A=0.5+0.5*sin(2.0*a+0.5*sin(fl*1.3)),B=n5(vec3(e*1.7+5.0,fl*1.15)),C=n5(vec3(e*4.2+9.0,fl*1.5+7.0));float v=0.05+0.26*A+0.62*smoothstep(0.30,0.78,B)*(0.45+0.55*A)+0.34*smoothstep(0.52,0.86,C);v*=mix(1.0,0.40,smoothstep(0.25,1.0,r));v+=0.42*exp(-max(r-0.17,0.0)*9.0);v*=smoothstep(0.128,0.172,r);return v+0.80*exp(-abs(r-0.170)*75.0);',.6],
+wormhole:['Wormhole','tunnel with a tightening twist','vec2 q=p-vec2(asp*0.5+0.05*sin(T*2.0),0.5+0.04*cos(T*1.7));float r=length(q)*K+0.0001,l=log(r);float a=atan(q.y,q.x)-l*1.9+0.62/(r+0.085)+T*3.6;float z=l*1.2-T*3.6;float wa=a+0.35*sin(z*1.9+2.0*a)+0.18*sin(z*3.7-3.0*a);float A=0.5+0.5*sin(3.0*wa+z*1.3),B=0.5+0.5*sin(7.0*wa-z*2.1+1.2*sin(2.0*a+z)),C=0.5+0.5*sin(13.0*wa+z*3.4+1.5*sin(3.0*a-z*1.6)),D=0.5+0.5*sin(2.0*a+z*2.6);float v=0.07+0.30*A*A+0.20*B*(0.3+0.7*A)+0.10*D;float inr=1.0-smoothstep(0.12,0.75,r);v+=(0.16+0.42*inr)*pow(B,7.0)*(0.35+0.65*D);v+=(0.10+0.38*inr)*pow(C,9.0)*(0.25+0.75*A);v*=mix(1.0,0.78,smoothstep(0.4,1.1,r));v*=0.25+0.75*smoothstep(0.05,0.19,r);v+=0.75*exp(-abs(r-0.098)*46.0)*(0.6+0.4*sin(a+T*9.0));return mix(v,1.0,1.0-smoothstep(0.012,0.06,r));',.7],
+stargate:['Stargate','2001: slit-scan corridor','float x=p.x-asp*0.5,y=p.y-0.5;float ax=abs(x)*K,d=ax+0.03,sd=x<0.0?0.0:1.0;float u=y*K/d,z=0.34/d+T*12.0;float v=0.0;for(int i=0;i<4;i++){float k=float(i),F=3.0+3.4*k;float ln=u*F+k*3.7;float lane=nq(vec2(ln,k*9.0+0.5));float run=nq(vec2(floor(ln)*3.1+k*17.0,z*(0.55+0.16*k)));float run2=nq(vec2(floor(ln+1.0)*3.1+k*17.0,z*(0.55+0.16*k)));float rr=mix(run,run2,smoothstep(0.0,1.0,fract(ln)));float aa=1.0-smoothstep(1.6/(0.5+0.35*k),4.2/(0.5+0.35*k),abs(u));v+=(0.70-0.10*k)*smoothstep(0.46,0.80,lane)*smoothstep(0.25,0.80,rr)*aa;}v=0.03+v*(0.55+0.45*(1.0-smoothstep(0.25,0.95,ax)));v+=0.95*exp(-ax*60.0)*(1.0-smoothstep(0.34,0.56,abs(y)));v+=0.24*exp(-ax*8.0);return v;',.7],
+rain:['Rain on water','drops and spreading rings','float s=0.0;for(int L=0;L<2;L++){float l=float(L);vec2 uv=p*K*(2.1+1.3*l)+l*vec2(5.3,2.1);vec2 g=floor(uv),f=uv-g;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=g+vec2(float(i),float(j));float t=T*(1.5+l*0.5)+h(c+l*vec2(17.0,5.0))*9.0,k=floor(t),u=t-k;vec2 o=h2(c+k*vec2(7.0,13.0));float d=length(vec2(float(i),float(j))+o-f),x=d-u*0.95;float e=step(0.42,h(c+k*vec2(3.0,29.0)+l*vec2(8.0,2.0)))*exp(-x*x*42.0)*pow(1.0-u,1.3)*smoothstep(0.0,0.06,u);s+=e*sin(x*34.0)*(1.0-0.35*l);s-=1.1*step(0.42,h(c+k*vec2(3.0,29.0)+l*vec2(8.0,2.0)))*exp(-d*d*260.0)*(1.0-smoothstep(0.0,0.10,u));}}s*=1.0-0.7*M;float b=n5(vec3(p*K*1.7+s*0.05,T*1.6))*0.7+n5(vec3(p*K*3.1+s*0.07+5.0,T*2.0))*0.3;return smoothstep(0.18,0.72,b)*0.72+0.16+s*0.38;',.7],
+sphole:['Sphole','ref: Ovaloid by Martin Naumann','vec2 u=(p-vec2(asp*0.5,0.5))*K/vec2(0.205,0.300);float al=1.5708+6.2832*T;vec2 c=vec2(cos(al),sin(al))*0.76;float L=0.5*log((dot(u-c,u-c)+0.004)/(dot(u*0.76-c/0.76,u*0.76-c/0.76)+0.004));float f=T-0.25*atan(L*4.0);float b=0.5+0.5*cos(18.8496*f);b=b*b*(3.0-2.0*b);float v=b*(0.76+0.22*cos(6.2832*f)+0.10*sin(6.2832*f));float g=1.0-smoothstep(0.97,1.03,length(u));return clamp(v*mix(0.94,1.0,g)+0.03*g,0.0,1.0);',1,'Sphole red'],
+glow:['Heat glow','ref: Apple thermal / heatmap look','vec2 q=(p-vec2(asp*0.5,0.5))*K;float s0=0.5+0.5*sin(T*3.0),nn=mix(0.72,2.6,s0*s0*(3.0-2.0*s0)),R0=mix(0.34,0.27,s0);vec2 a=sqrt(q*q+0.0006);float d=pow(pow(a.x,nn)+pow(a.y,nn),1.0/nn)-R0;d*=mix(0.62,1.0,s0);float an=atan(q.y,q.x);float ht=0.5+0.5*sin(an+T*7.0+0.6*sin(2.0*an-T*4.0));ht=smoothstep(0.05,0.95,ht);float ins=1.0-smoothstep(-0.012,0.010,d);float body=0.10+0.40*(1.0-smoothstep(-0.30,0.26,q.y))*(1.0-0.45*exp(d*16.0));body=mix(body,0.10+0.36*(1.0-smoothstep(-0.30,0.30,q.y)),0.5);float rim=exp(-abs(d+0.010)*52.0)*(0.30+0.78*ht);float halo=exp(-max(d,0.0)*(9.0-3.5*ht))*(0.26+0.50*ht);float o=mix(halo*(1.0-smoothstep(0.25,0.62,d)),body,ins);return max(o,o*0.45+rim)+0.05*exp(-max(d,0.0)*2.5);',.8,'Heat glow'],
+metal:['Metallic','ref: metallic gradient, round','vec2 q=(p-vec2(asp*0.5,0.5))*K;q=mat2(0.966,-0.259,0.259,0.966)*q;vec2 C=vec2(0.330,0.286);q.y+=T*0.35;float rw=floor(q.y/C.y);q.x+=mod(rw,2.0)*C.x*0.5+T*0.12;vec2 g=vec2(floor(q.x/C.x),rw),f=q-(g+0.5)*C;float R0=0.131,sd=length(f)-R0;float z=h(g+vec2(40.0,7.0)),z2=h(g+vec2(3.0,90.0));float m=1.0-smoothstep(-0.003,0.003,sd);float sw=dot(f/0.33,vec2(0.55,0.95)*(z2>0.5?1.0:-1.0));float gr=0.5+0.5*sin(sw*3.4+z*6.2832+T*9.0);gr=gr*gr*(3.0-2.0*gr);float hue=0.24+0.42*z;float v=hue*(0.45+0.75*gr);float e=exp(sd*34.0);v+=e*(0.10+0.52*smoothstep(0.25,0.95,0.5+0.5*sin(sw*5.0+z2*6.2832-T*7.0)));v-=0.16*exp(-pow((sd+0.040)*42.0,2.0))*(1.0-gr);return m*clamp(v,0.05,1.0);',.8,'Metallic neon'],
+glass:['Glass','ref: fluted glass','vec2 q=(p-vec2(asp*0.5,0.5))*K;q=mat2(0.819,-0.574,0.574,0.819)*q;float W=0.0283,c=floor(q.x/W)+0.5,fx=q.x/W-c;vec2 u=vec2(c*W-fx*0.24,q.y*0.80);vec2 w=vec2(fd(u*1.5+3.0,T*1.6),fd(u*1.5+11.0,T*1.6))-0.5;float v=fd(u*1.35+w*1.5+7.0,T*1.3);v=smoothstep(0.20,0.84,v);v*=1.0-0.55*smoothstep(0.28,0.50,abs(fx));v+=0.03*exp(-abs(fx+0.40)*30.0)+0.16*v*exp(-abs(fx-0.30)*18.0);return v;',1,'Refracted glass'],
+tunnel:['Space tunnel','ref: space tunnel','vec2 q=p-vec2(asp*0.5+0.03*sin(T*2.0),0.5+0.02*cos(T*1.6));float r=length(q)*K+0.0001,l=log(r),a=atan(q.y,q.x)/6.2832+0.5;vec2 e=vec2(cos(a*6.2832),sin(a*6.2832));float v=0.10+0.62*smoothstep(0.25,0.75,n5(vec3(e*1.6+5.0,l*0.7-T*5.0)));for(int i=0;i<3;i++){float k=float(i),N=70.0+k*66.0,ac=a*N,id=floor(ac),f=fract(ac);f=f*f*(3.0-2.0*f);float i0=mod(id,N),i1=mod(id+1.0,N);float y=l*(1.1+0.5*k)-T*(9.0+4.0*k);float s0=nq(vec2(i0*3.0+k*211.0,y+h(vec2(i0,k+60.0))*40.0)),s1=nq(vec2(i1*3.0+k*211.0,y+h(vec2(i1,k+60.0))*40.0));float s=mix(s0,s1,f);v+=(0.20-0.03*k)*(s-0.5)*1.5+(0.30+0.1*k)*pow(max(s-0.55,0.0)*2.3,3.0);}v*=smoothstep(0.01,0.20,r);return v*mix(0.75,1.0,smoothstep(0.1,0.7,r));',.8,'Space tunnel']};
+var THHEAD=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+'uniform vec2 R;uniform vec2 Sz;uniform float T;uniform float K;uniform float M;uniform int N;uniform vec3 P[8];uniform float Q[8];',
+'float m289(float x){return x-floor(x/289.0+0.00001)*289.0;}',
+'float pm(float x){return m289((x*34.0+1.0)*x);}',
+'float h(vec2 p){p=floor(p+0.5);return pm(pm(pm(m289(p.x))+m289(p.y))+7.0)/289.0;}',
+'vec2 h2(vec2 p){return vec2(h(p),h(p+vec2(19.0,53.0)));}',
 'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}',
+'float n3a(vec3 p){float k=floor(p.z),f=fract(p.z);f=f*f*(3.0-2.0*f);return mix(n(p.xy+k*vec2(37.0,17.0)),n(p.xy+(k+1.0)*vec2(37.0,17.0)),f);}',
+'float n3(vec3 p){return 0.5+0.68*(n3a(p)+n3a(p+vec3(11.0,7.0,0.5))-1.0);}',
 'float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.0,9.0);a*=0.5;}return s;}',
-'float inv(float a,float b,float x){return 1.0-smoothstep(a,b,x);}',
-'float sq(float x){return x*x;}',
-/* Flow: domain-warped noise */
-'float f0(vec2 p){vec2 uv=p*K;vec2 w=vec2(fbm(uv+vec2(0.0,T*0.35)),fbm(uv+vec2(5.2,1.3)-vec2(T*0.3,0.0)));return smoothstep(0.22,0.78,fbm(uv+2.2*w+vec2(T*0.12,-T*0.08)));}',
-/* Dotmap: mirrored halftone dots that swell where the heat is */
-'float f1(vec2 p,float asp){vec2 q=abs(p-vec2(asp*0.5,0.5));float m=fbm(q*K*1.5+vec2(T*0.2,0.0));float d=length(fract(q/0.08)-0.5);float rad=0.10+0.40*m;float dots=inv(rad*0.55,rad,d)*(0.30+0.70*m);float blobs=smoothstep(0.35,0.85,m)*0.55;return clamp(max(dots,blobs),0.0,1.0);}',
-/* Haze: smooth diagonal gradient */
-'float f2(vec2 p,float asp){float x=p.x/asp;float l=dot(vec2(x,p.y),vec2(0.65,0.35));l+=0.10*sin(T*0.6+x*3.0+p.y*2.0)+(fbm(p*K*0.55+T*0.05)-0.5)*0.30;return clamp(l,0.0,1.0);}',
-/* Ridge: a rising jagged line with a glowing edge */
-'float f3(vec2 p,float asp){float x=p.x/asp;float rh=0.28+0.42*x+0.14*(n(vec2(p.x*7.0,T*0.25))-0.5)+0.06*(n(vec2(p.x*23.0,T*0.4))-0.5);float d=p.y-rh;float glow=exp(-abs(d)*16.0);float below=inv(-0.55,0.0,d);return clamp(0.04+glow*0.75+below*0.55*(0.5+0.5*(1.0-p.y)),0.0,1.0);}',
-/* Swoosh: one glowing curve that dips and runs out sideways */
-'float f4(vec2 p,float asp){vec2 q=p+0.08*vec2(sin(p.y*3.0+T*0.4),sin(p.x*2.5+T*0.3));float x=q.x/asp;float cy=0.62-0.5*exp(-sq((x-0.18)*5.5))+0.05*sin(x*4.0+T*0.3);float band=exp(-abs(q.y-cy)*22.0);float side=smoothstep(0.05,0.95,x);float below=inv(-0.5,0.0,q.y-cy);return clamp(0.20+0.40*side*(1.0-below*0.4)+0.75*band,0.0,1.0);}',
-/* Rails: diagonal light lines */
-'float f5(vec2 p,float asp){float a=0.62;vec2 dir=vec2(cos(a),sin(a));vec2 nr=vec2(-dir.y,dir.x);float d1=abs(fract(dot(p,nr)*7.0+T*0.25)-0.5);float d2=abs(fract(dot(p,dir)*3.2-T*0.15)-0.5);float l=inv(0.0,0.05,d1)*0.9+inv(0.0,0.03,d2)*0.5+exp(-d1*9.0)*0.25;float fall=0.30+0.70*smoothstep(0.0,1.0,p.x/asp*0.7+(1.0-p.y)*0.3);return clamp(0.12+l*fall+0.22*fbm(p*K*0.8+T*0.05),0.0,1.0);}',
-/* Horizon: a dark planet with a glowing lower rim */
-'float f6(vec2 p,float asp){float d=length(p-vec2(asp*0.5,1.02))-0.62;float ins=inv(-0.02,0.02,d);float rim=exp(-abs(d)*9.0)*inv(0.35,1.0,p.y);float land=0.20+0.14*fbm(p*K*1.8+T*0.05);float bottom=inv(0.0,0.45,p.y)*0.6;return clamp(ins*land+(1.0-ins)*(0.05+bottom)+rim*0.8,0.0,1.0);}',
-/* Aura: glowing arcs around a point */
-'float f7(vec2 p,float asp){vec2 e=(p-vec2(asp*0.5,0.40))*vec2(1.0,1.8);float r=length(e);float rings=0.5+0.5*cos(r*16.0-T*0.7);rings=rings*rings*rings*exp(-r*1.6);float vert=smoothstep(0.0,1.0,1.0-p.y);float halo=exp(-r*3.0);return clamp(0.10+0.55*vert+0.55*rings+0.25*halo*(1.0-vert),0.0,1.0);}',
-/* Mist: very slow, very soft two-tone gradient */
-'float f8(vec2 p,float asp){float a=fbm(p*K*0.4+vec2(T*0.04,0.0));float b=fbm(p*0.35+vec2(3.0,T*0.03));return clamp(0.15+0.7*smoothstep(0.25,0.75,mix(a,b,0.5)),0.0,1.0);}',
-'void main(){float asp=R.x/R.y;vec2 p=gl_FragCoord.xy/Sz*vec2(asp,1.0);float v;',
-' if(MODE<0.5)v=f0(p);else if(MODE<1.5)v=f1(p,asp);else if(MODE<2.5)v=f2(p,asp);else if(MODE<3.5)v=f3(p,asp);else if(MODE<4.5)v=f4(p,asp);else if(MODE<5.5)v=f5(p,asp);else if(MODE<6.5)v=f6(p,asp);else if(MODE<7.5)v=f7(p,asp);else v=f8(p,asp);',
+'float nq(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.0-15.0)+10.0);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}',
+'float n5a(vec3 p){float k=floor(p.z),f=fract(p.z);f=f*f*f*(f*(f*6.0-15.0)+10.0);return mix(nq(p.xy+k*vec2(37.0,17.0)),nq(p.xy+(k+1.0)*vec2(37.0,17.0)),f);}',
+'float n5(vec3 p){return 0.5+0.68*(n5a(p)+n5a(p+vec3(11.0,7.0,0.5))-1.0);}',
+'float fd(vec2 p,float t){float s=0.0,a=0.53;vec2 q=p*1.13+vec2(5.3,9.1);for(int i=0;i<3;i++){s+=a*0.5*(nq(p+vec2(0.75,0.35)*t)+nq(q-vec2(0.45,0.70)*t));p=p*2.03+vec2(17.0,9.0);q=q*2.03+vec2(7.0,19.0);a*=0.5;}return 0.5+1.35*(s-0.464);}',
+'vec2 vel(vec2 x,float t){vec2 v=vec2(0.55,0.0);v+=vec2(1.7,-0.9)*0.55*cos(dot(x,vec2(0.9,1.7))+t);v+=vec2(-1.1,-1.6)*0.55*cos(dot(x,vec2(1.6,-1.1))-t*0.8+1.7);v+=vec2(2.3,0.7)*0.32*cos(dot(x,vec2(-0.7,2.3))+t*1.3+4.1);v+=vec2(0.8,-3.1)*0.22*cos(dot(x,vec2(3.1,0.8))-t*1.1+2.2);v+=vec2(3.4,-2.2)*0.14*cos(dot(x,vec2(2.2,3.4))+t*1.7+0.6);return v;}',
+'float fb3(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*n3(p);p=vec3(p.xy*2.03+vec2(17.0,9.0),p.z*1.4+3.0);a*=0.5;}return s;}'].join('\n');
+var THMAIN=['void main(){float asp=R.x/R.y;vec2 p=gl_FragCoord.xy/Sz*vec2(asp,1.0);float v=clamp(tex(p,asp),0.0,1.0);',
 ' if(M>0.5){gl_FragColor=vec4(v,v,v,1.0);return;}',
 ' vec3 col=P[0];',
 ' for(int i=1;i<8;i++){if(i>=N)break;col=mix(col,P[i],smoothstep(Q[i-1],Q[i],v));}',
-' col+=(h(gl_FragCoord.xy+fract(T)*100.0)-0.5)*G;',
 ' gl_FragColor=vec4(col,1.0);}'].join('\n');
 function thErr(m){th.err=m;var l=document.getElementById('thm');if(l)l.textContent='Thermal · lỗi: '+m}
+/* each texture is its own small program, built the first time it is used */
+function thUse(k){var gl=th.gl;if(!THTEX[k])TH.tex=k='flow';if(th.cur===k)return true;th.slow=0;th.iv=16;var o=th.pr[k];
+ if(!o){var sh=function(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))thErr('shader '+k+' '+String(gl.getShaderInfoLog(x)||'').replace(/\s+/g,' ').slice(0,90));return x};
+  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,THHEAD+'\nfloat tex(vec2 p,float asp){'+THTEX[k][2]+'}\n'+THMAIN));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){if(!th.err)thErr('link '+k);return false}
+  o=th.pr[k]={p:pr,u:{}};['R','Sz','T','K','M','N','P[0]','Q[0]'].forEach(function(n){o.u[n]=gl.getUniformLocation(pr,n)})}
+ gl.useProgram(o.p);th.u=o.u;th.cur=k;var rs=THTEX[k][3]||.4;if(rs!==th.rs){th.rs=rs;thSize()}return true}
 function thInit(){if(th.gl)return true;var cv=document.getElementById('thfx');if(!cv){thErr('thiếu canvas');return false}if(th.fail)return false;
  var gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');if(!gl){th.fail=true;thErr('không có WebGL');return false}
  cv.addEventListener('webglcontextlost',function(ev){ev.preventDefault();thErr('WebGL bị ngắt')});
- function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))thErr('shader '+String(gl.getShaderInfoLog(o)||'').replace(/\s+/g,' ').slice(0,90));return o}
- var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,THFS));gl.linkProgram(pr);
- if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){th.fail=true;if(!th.err)thErr('link '+String(gl.getProgramInfoLog(pr)||'').slice(0,90));return false}
- gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
- var a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- ['R','Sz','T','K','G','M','MODE','N','P[0]','Q[0]'].forEach(function(n){th.u[n]=gl.getUniformLocation(pr,n)});
- th.gl=gl;thSize();return true}
+ th.gl=gl;th.pr={};th.cur='';if(!thUse(TH.tex)&&!thUse('flow')){th.gl=null;th.fail=true;return false}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ thSize();return true}
+
+/* which texture runs: one picked in the menu, or auto = the next one on every load and every time Auto is picked */
+function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot})}
+/* a texture that came with its own colours starts on them */
+function txPal(){var n=THTEX[TH.tex][4],i;if(n)for(i=0;i<TH.pals.length;i++)if(TH.pals[i].name===n){thJump(i);thTone();return}}
+function txNext(){var k=Object.keys(THTEX);TH.rot=(TH.rot+1)%k.length;TH.tex=k[TH.rot];txPal()}
+function txPick(k){TH.tsel=k;if(k==='auto')txNext();else if(k!=='off'){TH.tex=k;txPal()}thSave();S.txm=false;render(true);if(th.gl&&mapOn())thDraw(true);if(th.onpi)th.onpi()}
+if(!THTEX[TH.tsel]&&TH.tsel!=='off')TH.tsel='auto';if(TH.tsel==='auto')txNext();else if(TH.tsel!=='off'){TH.tex=TH.tsel;txPal()}thSave();
+function txMenu(){function b(k,n){return '<button data-txp="'+k+'" class="'+(TH.tsel===k?'on':'')+'">'+n+'</button>'}
+ return '<div class="n-txw"><button id="txb" aria-expanded="'+!!S.txm+'">'+(TH.tsel==='auto'?'Auto':TH.tsel==='off'?'Map off':THTEX[TH.tsel][0])+'</button>'+(S.txm?'<div class="txl">'+b('off','Off')+b('auto','Auto')+Object.keys(THTEX).map(function(k){return b(k,THTEX[k][0])}).join('')+'</div>':'')+'</div>'}
+document.addEventListener('click',function(e){var p=e.target.closest('[data-txp]');if(p){txPick(p.dataset.txp);return}
+ if(e.target.closest('#txb')){S.txm=!S.txm;render(true)}else if(S.txm){S.txm=false;[].forEach.call(document.querySelectorAll('.txl'),function(x){x.remove()})}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.txm){S.txm=false;render(true)}});
 /* the picture is soft, so it is drawn small and stretched: cheap on phones. A tiny copy of the map is also kept for the dots */
 function thSize(){var cv=document.getElementById('thfx');if(!cv||!th.gl)return;var gl=th.gl;
- cv.width=Math.max(2,Math.round(window.innerWidth*.4));cv.height=Math.max(2,Math.round(window.innerHeight*.4));gl.viewport(0,0,cv.width,cv.height);
+ var rs=th.rs||.4;cv.width=Math.max(2,Math.round(window.innerWidth*rs));cv.height=Math.max(2,Math.round(window.innerHeight*rs));gl.viewport(0,0,cv.width,cv.height);
  if(th.tex){gl.deleteTexture(th.tex);gl.deleteFramebuffer(th.fb)}
  th.fh=Math.max(2,Math.round(th.fw*window.innerHeight/window.innerWidth));
  th.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,th.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,th.fw,th.fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  th.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,th.tex,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
- th.fv=new Uint8Array(th.fw*th.fh*4);th.n=0}
+ th.fv=new Uint8Array(th.fw*th.fh*4);th.fs=null;th.n=0}
 function thRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 function thPal(){return TH.pals[TH.pi]||TH.pals[0]}
 th.ct=0;th.ci=0;th.nx=1;th.f=0;
@@ -520,39 +566,47 @@ function thHex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0
 function thPick(){var n=TH.pals.length;if(n<2)return th.ci;if(TH.cyc==='random'){var k;do{k=Math.floor(Math.random()*n)}while(k===th.ci);return k}return (th.ci+1)%n}
 function thJump(i){if(i>=TH.pals.length)i=0;TH.pi=i;th.shown=-1;th.ci=i;th.ct=0;th.f=0;th.nx=thPick()}
 /* the colours on screen now: the chosen palette, or a blend towards the next one while cycling */
-function thCur(){var r=thCur0();if(!TH.inv)return r;return {c:r.c.slice().reverse(),q:r.q.map(function(x){return 1-x}).reverse()}}
+function thCur(){if(!S.thermal){var g=THGREY[S.th]||THGREY.grey;return {c:g,q:thQ(g)}}var r=thCur0();if(!TH.inv)return r;return {c:r.c.slice().reverse(),q:r.q.map(function(x){return 1-x}).reverse()}}
 function thCur0(){if(th.ci>=TH.pals.length)th.ci=0;if(th.nx>=TH.pals.length)th.nx=thPick();var a=TH.pals[th.ci]||TH.pals[0];if(TH.cyc==='off'||TH.pals.length<2){a=TH.pals[TH.pi]||TH.pals[0];return {c:a.c,q:thQ(a.c,a.q)}}
  if(th.f<=0)return {c:a.c,q:thQ(a.c,a.q)};var b=TH.pals[th.nx]||a,i,r=[],qq=[];for(i=0;i<8;i++){var x=thRamp(i/7,a.c,a.q),y=thRamp(i/7,b.c,b.q);r.push(thHex([x[0]+(y[0]-x[0])*th.f,x[1]+(y[1]-x[1])*th.f,x[2]+(y[2]-x[2])*th.f]));qq.push(i/7)}return {c:r,q:qq}}
 th.shown=-1;
 function thTick(dt){if(TH.cyc==='off'||TH.pals.length<2){th.f=0;return}th.ct+=dt;var L=Math.max(5,TH.sec);
  if(th.ct>=L){th.ct-=L;th.ci=th.nx;th.nx=thPick();if(th.ci>=TH.pals.length)th.ci=0}
- var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);var sh=f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;if(th.onpi)th.onpi()}}
-function thDraw(force){var gl=th.gl;if(!gl)return;var cv=gl.canvas,p=thPal(),cu=thCur(),c=cu.c.slice(0,8),q=cu.q.slice(0,8),f=[],i;
+ var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);var sh=f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;thTone();if(th.onpi)th.onpi()}}
+function thDraw(force){var gl=th.gl;if(!gl)return;thUse(TH.tex);var cv=gl.canvas,p=thPal(),cu=thCur(),c=cu.c.slice(0,8),q=cu.q.slice(0,8),f=[],i;
  for(i=0;i<8;i++)f=f.concat(thRgb(c[Math.min(i,c.length-1)]));
- gl.uniform2f(th.u.R,cv.width,cv.height);gl.uniform2f(th.u.Sz,cv.width,cv.height);gl.uniform1f(th.u.T,th.ph);gl.uniform1f(th.u.K,1.6/Math.max(.2,TH.soft));gl.uniform1f(th.u.G,TH.grain);gl.uniform1f(th.u.M,0);gl.uniform1f(th.u.MODE,p.mode||0);
+ gl.uniform2f(th.u.R,cv.width,cv.height);gl.uniform2f(th.u.Sz,cv.width,cv.height);gl.uniform1f(th.u.T,th.ph);gl.uniform1f(th.u.K,1.6/Math.max(.2,TH.soft)/(TH.sc[TH.tex]||1));gl.uniform1f(th.u.M,0);
  while(q.length<8)q.push(1);gl.uniform1fv(th.u['Q[0]'],new Float32Array(q));gl.uniform1i(th.u.N,Math.max(2,c.length));gl.uniform3fv(th.u['P[0]'],new Float32Array(f));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  /* every third frame (or on a change) the map is drawn once more into a tiny texture and read back for the dots */
- if(TH.dots&&th.fv&&(force||th.n++%3===0)){gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);gl.viewport(0,0,th.fw,th.fh);gl.uniform2f(th.u.Sz,th.fw,th.fh);gl.uniform1f(th.u.M,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  gl.readPixels(0,0,th.fw,th.fh,gl.RGBA,gl.UNSIGNED_BYTE,th.fv);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(th.u.M,0);gl.uniform2f(th.u.Sz,cv.width,cv.height)}}
-function thLoop(now){th.raf=0;if(!S.thermal||!th.gl)return;
- if(!th.last||now-th.last>=33){thTick(th.last?Math.min(.2,(now-th.last)/1000):0);th.ph+=(th.last?Math.min(.1,(now-th.last)/1000):0)*TH.speed;th.last=now;thDraw()}
+ if(TH.dots&&S.thermal&&th.fv&&(force||th.n++%3===0)){gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);gl.viewport(0,0,th.fw,th.fh);gl.uniform2f(th.u.Sz,th.fw,th.fh);gl.uniform1f(th.u.M,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.readPixels(0,0,th.fw,th.fh,gl.RGBA,gl.UNSIGNED_BYTE,th.fv);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(th.u.M,0);gl.uniform2f(th.u.Sz,cv.width,cv.height);thBlur()}
+ if(TH.dots&&S.thermal&&th.fb2&&th.fs){var a=th.fs,b=th.fb2,j,e=force?1:.085;for(j=0;j<a.length;j++)a[j]+=(b[j]-a[j])*e}}
+function thBlur(){var w=th.fw,hh=th.fh,v=th.fv,x,y,i,j,s,n,o=th.fb2&&th.fb2.length===w*hh?th.fb2:(th.fb2=new Float32Array(w*hh));for(y=0;y<hh;y++)for(x=0;x<w;x++){s=n=0;for(j=Math.max(0,y-1);j<=Math.min(hh-1,y+1);j++)for(i=Math.max(0,x-1);i<=Math.min(w-1,x+1);i++){s+=v[(j*w+i)*4];n++}o[y*w+x]=s/n}if(!th.fs)th.fs=o.slice()}
+/* even pace: every screen frame; if this graphics card cannot keep up, every second one */
+function thLoop(now){th.raf=0;var iv=now-(th.pv||now);th.pv=now;if(iv>0&&iv<200){th.iv=(th.iv||16)*.97+iv*.03;if(th.iv>27)th.slow=1}if(!mapOn()||!th.gl)return;
+ if(!th.last||now-th.last>=(th.slow?30:12)){thTick(th.last?Math.min(.2,(now-th.last)/1000):0);th.ph+=(th.last?Math.min(.1,(now-th.last)/1000):0)*TH.speed*(TH.ts[TH.tex]||1);th.last=now;thDraw()}
  th.raf=requestAnimationFrame(thLoop)}
-function thermalApply(){var r=document.documentElement,cv=document.getElementById('thfx');
- if(S.thermal)r.dataset.thermal='1';else delete r.dataset.thermal;
+/* the map moves with Thermal on or off; Thermal only adds the colours, without it the map takes the greys of the theme */
+function mapOn(){return wide.matches&&TH.tsel!=='off'}
+function thOn(){return S.thermal&&mapOn()}
+var THGREY={light:['#e0e0e1','#f6f6f6','#ffffff'],grey:['#c4c4c7','#dcdcde','#efeff0'],dark:['#0e0e0e','#1b1b1b','#323232']};
+function thermalApply(){thTone();if(mapOn())document.documentElement.dataset.map=1;else delete document.documentElement.dataset.map;var r=document.documentElement,cv=document.getElementById('thfx');
+ if(thOn())r.dataset.thermal='1';else delete r.dataset.thermal;
  if(TH.tone==='auto')delete r.dataset.tone;else r.dataset.tone=TH.tone;
  if(!cv)return;cv.style.opacity=TH.int;cv.style.mixBlendMode=TH.blend;
- if(S.thermal&&thInit()){if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)thDraw(true);else if(!th.raf)th.raf=requestAnimationFrame(thLoop)}
+ if(mapOn()&&thInit()){if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)thDraw(true);else if(!th.raf)th.raf=requestAnimationFrame(thLoop)}
  else{if(th.raf)cancelAnimationFrame(th.raf);th.raf=0;th.last=0}}
-window.addEventListener('resize',function(){thSize();if(S.thermal)thDraw(true)});
+window.addEventListener('resize',function(){thSize();if(mapOn())thDraw(true)});
 /* what the dots need: a smooth sample of the map, and colours picked from the same palette */
 function thSample(x,y){var w=th.fw,hh=th.fh,gx=x*w-.5,gy=(1-y)*hh-.5,x0=Math.floor(gx),y0=Math.floor(gy),fx=gx-x0,fy=gy-y0;
- function g(a,b){a=a<0?0:a>=w?w-1:a;b=b<0?0:b>=hh?hh-1:b;return th.fv[(b*w+a)*4]}
+ function g(a,b){a=a<0?0:a>=w?w-1:a;b=b<0?0:b>=hh?hh-1:b;return th.fs?th.fs[b*w+a]:0}
  return ((g(x0,y0)*(1-fx)+g(x0+1,y0)*fx)*(1-fy)+(g(x0,y0+1)*(1-fx)+g(x0+1,y0+1)*fx)*fy)/255}
 function thQ(c,q){var n=c.length,r=[],i;if(q&&q.length===n)return q;for(i=0;i<n;i++)r.push(n>1?i/(n-1):0);return r}
 function thRamp(v,c,q){q=thQ(c,q);var n=Math.max(2,c.length),col=thRgb(c[0]),i,k,nx,a,b;for(i=1;i<n;i++){a=q[i-1];b=q[Math.min(i,q.length-1)];k=b>a?Math.min(1,Math.max(0,(v-a)/(b-a))):(v>=b?1:0);k=k*k*(3-2*k);nx=thRgb(c[Math.min(i,c.length-1)]);col=[col[0]+(nx[0]-col[0])*k,col[1]+(nx[1]-col[1])*k,col[2]+(nx[2]-col[2])*k]}return col}
-function thDotInfo(){if(!S.thermal||!TH.dots||!th.fv||!th.gl)return null;var cu=thCur(),lut=[],k,r;
+function thDotInfo(){if(!thOn()||!TH.dots||!th.fv||!th.gl)return null;var cu=thCur(),lut=[],k,r;
  for(k=0;k<12;k++){r=thRamp((k+.5)/12,cu.c,cu.q);lut.push('rgb('+Math.round(r[0]*255)+','+Math.round(r[1]*255)+','+Math.round(r[2]*255)+')')}
  return {lut:lut,shift:TH.dshift,size:TH.dsize,alpha:TH.dalpha}}
+
 
 
 /* glowing dot grid: 1 = two points wander on their own, 2 = spreads from the pointer */
@@ -572,7 +626,7 @@ function thDotInfo(){if(!S.thermal||!TH.dots||!th.fv||!th.gl)return null;var cu=
  var SET={1:{g:100/6.5,r:3.25,sc:3.1},2:{g:100/5.5,r:2.5,sc:1}},ALPHA={light:.14,grey:.09,dark:.18},ap=[[],[]];
  var SET_PC={1:{g:100/11,r:2.75,sc:2.5},2:{g:100/9,r:2.5,sc:1}},ALPHA_PC={light:.14,grey:.09,dark:.25};
  function wander(t,now,life){ap.forEach(function(a,n){var x=W*(.5+.44*Math.sin(t*.23+n*2.4)),y=H*(.5+.4*Math.sin(t*.37+n*4.1)),p=a[a.length-1];if(!p||Math.hypot(x-p.x,y-p.y)>14)a.push({x:x,y:y,t:now});else p.t=now;ap[n]=a.filter(function(q){return now-q.t<life})})}
- function draw(now){var t=now/1000,x,y,i,v,o=(isPc()?SET_PC:SET)[S.bg===2?2:1],G=o.g,sc=o.sc,blocky=sty==='block',grows=sty==='ink',life=grows?2200:1200,src;c.clearRect(0,0,W,H);
+ function draw(now){var t=now/1000,x,y,i,v,o=(isPc()?SET_PC:SET)[S.bg===2?2:1],G=o.g,sc=o.sc,blocky=sty==='block',grows=sty==='ink',life=grows?2200:1200,src;c.clearRect(0,0,W,H);if(thOn()&&!TH.dots)return;
   pts=pts.filter(function(p){return now-p.t<life});
   if(S.bg===2){src=pts;if(!src.length)return}else{wander(t,now,life);src=ap[0].concat(ap[1])}
   /* trail points closer than 45px add nothing visible: skip them. Dots are then filled in one go per opacity step */

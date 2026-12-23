@@ -22,7 +22,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - App tự nhận web (≥641px) hay điện thoại; không có nút Mobile (bỏ từ v1.02).
 - PC (từ v1.02): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d7 phải; synced c2 d10; Log on/off c3 d5 phải; Logging c4 d6; Graph c4 d7; Light c5 d6; Grey c5 d7; Dark c5 d9; Dots 1 c8 d10 phải; Dots 2 c9 d9; Line c9 d10 phải.
 - Search: cột 1, ngang ô nhập nhưng kéo lên sát đầu trang (-84px); điện thoại nằm trên ô nhập. Lọc log theo chữ, không phân biệt dấu.
-- Ô nhập cột 4 đến hết, chữ 32 (điện thoại 24). Điện thoại: nằm sát trên, không di chuyển khi bật/tắt Log.
+- Ô nhập trải hết chiều ngang (từ v1.14: cột 1 đến hết, lề trái bằng lề phải), chữ 32 (điện thoại 24). Điện thoại: nằm sát trên, không di chuyển khi bật/tắt Log.
 - PC (từ v1.02): Log off thì ô nhập nằm giữa theo chiều dọc; Log on thì trượt lên (margin 90px) rồi log mới hiện; tắt thì log thu trước rồi ô nhập trượt xuống. Search và menu đứng yên.
 - PC zen (từ v1.02): mở app chỉ thấy ô nhập, Log off. Menu hiện khi Enter, ngừng gõ 2,5s, hoặc bấm chỗ trống.
 - Log: thứ cột 1, ngày cột 4 (32px, ngày weight 200), "N entries" cột 9 lệch xuống 4px; time cột 1, content cột 4-8 (14px), tag cột 9 căn phải (12px).
@@ -31,11 +31,21 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Sửa tag (từ v1.03): bấm tag hoặc "+ tag" của một log (web bấm cả vào nội dung), chọn rồi Done. Web: rê vào hiện "click to edit tags". Sửa lúc mất mạng được xếp hàng (`dl_edits`) rồi gửi sau.
 - Web (từ v1.03): Ctrl F / ⌘F nhảy lên ô search.
 - Web (từ v1.09): Ctrl L / ⌘L bật tắt Log. Cửa sổ máy tính hẹp hơn 641px (có chuột, `hover:hover` + `pointer:fine`) vẫn giữ ô nhập ở giữa khi Log off; điện thoại (cảm ứng) giữ ô nhập sát trên như cũ.
+- Web (từ v1.14): Ctrl G / ⌘G chuyển qua lại Log và Graph.
 - Preview link (từ v1.07): link YouTube / mp4 / GIF / ảnh / Drive trong log hiện khung 16:9 dưới nội dung. Web: rê chuột phát (YouTube, mp4, tắt tiếng); điện thoại chỉ hiện ảnh, chạm mở link. Drive cần mở quyền xem.
-- Tag lúc gõ (từ v1.07): gõ `#tag` trong câu thì tự tách thành tag (bỏ khỏi nội dung); dưới ô nhập có hàng "sẽ gắn" và "gợi ý" (tối đa 6: tag khớp nội dung trước, rồi tới tag dùng nhiều nhất). Hàng này hiện ngay lúc gõ kể cả khi zen, căn phải (v1.08). Enter xong, hàng đó chuyển sang "gắn cho: <bài vừa lưu>": bấm tag là gắn vào bài đó (đi qua hàng chờ `dl_pend` / `dl_edits`), gõ bài mới hoặc bấm "xong" thì thôi. Bài vừa lưu được nhớ trên máy (`S.last`) nên hàng này không biến mất lúc đồng bộ; tag bấm trong lúc chờ được gắn vào dòng Sheet sau khi load (`syncLast`).
+- Tag lúc gõ (từ v1.07): gõ `#tag` trong câu thì tự thành tag (từ v1.14: từ đó vẫn nằm trong nội dung, chỉ bỏ dấu #); dưới ô nhập có hàng "sẽ gắn" và "gợi ý" (tối đa 6: tag khớp nội dung trước, rồi tới tag dùng nhiều nhất). Hàng này hiện ngay lúc gõ kể cả khi zen, căn phải (v1.08). Enter xong, hàng đó chuyển sang "gắn cho: <bài vừa lưu>": bấm tag là gắn vào bài đó (đi qua hàng chờ `dl_pend` / `dl_edits`), gõ bài mới hoặc bấm "xong" thì thôi. Bài vừa lưu được nhớ trên máy (`S.last`) nên hàng này không biến mất lúc đồng bộ; tag bấm trong lúc chờ được gắn vào dòng Sheet sau khi load (`syncLast`).
 - Graph kiểu Obsidian; dưới chấm log chỉ hiện ngày; nội dung chấm ở giữa phía trên; chú thích panel phải (điện thoại: dưới graph).
 
 ## Giới hạn môi trường Claude
 - Không truy cập được `script.google.com` và `github.io` từ sandbox: không tự thử endpoint hay trang Pages được, nhờ Luiz thử.
 - Không tạo repo mới hay bật Pages qua API được. Push vào repo đã có thì được.
 - Web (từ v1.12: nút Thermal báo "lỗi: ..." nếu WebGL không chạy). (từ v1.10): nút Thermal trong menu (dưới Dark) bật nền gradient động (WebGL) đè lên màu theme, mặc định TẮT. Có 7 bảng màu (Flow, Body, Red World, Embrace, Doll, Sunflower, Horizon), tự đổi mượt mỗi 15 giây, (từ v1.13: không còn chữ tên bảng khi đổi). Hạt nền đổi màu và cỡ theo bản đồ gradient. Thông số lấy từ demo của Luiz (từ v1.11: độ đậm 1, to/mềm 1.65, tốc độ 0.1 (từ v1.13), hạt nhiễu 0, chấm lệch -0.5, cỡ 1.15, đậm 1.2); chữ theo theme. Muốn đổi bảng màu/thông số: sửa `THPAL` và `TH` trong khối `Thermal` của `index.html`. Không có panel chỉnh trong app (chỉnh ở demo).
+
+## Map và Thermal (từ v1.14, thay mô tả Thermal ở trên)
+- Chỉ có trên PC (`wide.matches`, ≥641px). Điện thoại không có map, không có nút Thermal.
+- MAP = texture động (WebGL), luôn chạy dù Thermal tắt; khi đó lấy tông xám của theme (`THGREY`). THERMAL = bật màu. `mapOn()` có map, `thOn()` có màu.
+- Menu texture cạnh nút Thermal: Off / Auto / 20 kiểu (`THTEX`). Auto (mặc định) đổi kiểu mỗi lần mở app hoặc bấm lại Auto. Lựa chọn lưu ở `dl_tex`. Mỗi texture là một shader riêng, chỉ build khi dùng.
+- 31 bảng màu (`THSET`), tự đổi mượt mỗi 15 giây, tốc độ 0.05; tốc độ / cỡ riêng từng texture ở `TH.ts` / `TH.sc`. Texture có màu riêng (tham số thứ 5) bắt đầu bằng bảng của nó.
+- Màu chữ khi Thermal bật (`TH.tx`): bảng sáng (`l`) và tối (`d`) có bộ riêng: nhóm 1 chữ chính trắng/đen; nhóm 2 phụ và 3 mờ trắng/đen + blend mode. Menu vẽ thêm 2 bản sao `.tb` để mục mờ blend được.
+- Hàm ngẫu nhiên trong shader dùng số nguyên (`m289`, `pm`, `h`), đừng đổi lại sang sin. Vẽ mỗi khung màn hình, card yếu tự xuống ~30fps (`th.slow`).
+- Panel chỉnh chỉ có ở demo. Luiz chỉnh ở demo rồi gửi JSON, Claude đưa vào `TH` / `THSET`.
