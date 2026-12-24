@@ -58,7 +58,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 ## v1.20 (lên app 24/12/2026)
 - Điện thoại chạy như web (zen khi mở, ô nhập ở giữa khi Log off, Log trượt, tag mờ/sáng, tag mới chưa có log thì không lọc) nhưng không có nền động, chỉ 3 theme.
 - Hai chế độ (sửa lần 4, 24/12): NHẬP (`.zen`): chỉ có ô nhập, gạch và "Enter to save" DƯỚI gạch, canh phải, mờ; menu, search, log ẩn. XEM: bấm chỗ trống thì menu, log hiện và "Enter to save" mất. Gõ hoặc bấm vào ô nhập là về NHẬP, Enter lưu xong là về XEM.
-- Câu gợi ý nằm sát gạch, 2 dòng ngắt cố định trong `PH`. Không để dòng nào chỉ có 1 chữ (mồ côi), kể cả hàng tag và log (`text-wrap`).
+- Câu gợi ý nằm sát gạch, 2 dòng ngắt cố định trong `PH`. Câu hỏi thì có dấu "?". Không để dòng nào chỉ có 1 chữ (mồ côi), kể cả hàng tag và log (`text-wrap`).
 - Web: không có tag dưới ô nhập, không gợi ý tag; gắn bằng `#tag`. Đang lọc tag (từ Graph) thì tag đó mới hiện. Search chỉ hiện khi Ctrl F hoặc rê chuột góc trên trái; lúc NHẬP rê xuống đáy thì menu hiện. "ctrl F" sát phải gạch search, mờ. Line on: vạch 65%.
 - Web: gạch dưới ô nhập và "Enter to save" chỉ hiện khi đã gõ chữ; ô trống thì không có gạch. Gạch search web chỉ hiện khi đang dùng ô search. (Điện thoại: gạch ô nhập vẫn luôn có.)
 - Search điện thoại: chỉ có chữ, bấm vào mới hiện gạch.

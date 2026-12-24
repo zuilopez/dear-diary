@@ -266,7 +266,7 @@ var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:DO
 var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
 /* moving backgrounds are for computers: a wide window and a mouse, so a phone held sideways stays plain too */
 function moving(){return wide.matches&&fine.matches}
-var PH=['what did you\njust finish','done anything\nthis hour','what happened\na while ago','jot it down\nbefore it slips','what got done\nsince last time','a few minutes\nago, you...','earlier today,\nyou worked on...'];
+var PH=['what did you\njust finish?','done anything\nthis hour?','what happened\na while ago?','jot it down\nbefore it slips','what got done\nsince last time?','a few minutes\nago, you...','earlier today,\nyou worked on...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
 nextPh();S.thermal=ld('dl_thermal',false);
 var MAC=/Mac/.test(navigator.platform);
