@@ -217,7 +217,7 @@ html[data-thermal] .tb .n-txw{visibility:hidden}
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln2','dot'),bg:ld('dl_bg',1),rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),edits:ld('dl_edits',[]),ed:null,edTags:[],keys:[],sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),find:'',ph:''};
+var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:ld('dl_bg',1),rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),edits:ld('dl_edits',[]),ed:null,edTags:[],keys:[],sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),find:'',ph:''};
 var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
 /* moving backgrounds are for computers: a wide window and a mouse, so a phone held sideways stays plain too */
 function moving(){return wide.matches&&fine.matches}
@@ -347,11 +347,11 @@ function listView(){var o='';S.keys=[];
   o+='</section>'});
  return o}
 function render(keep){
- apply();var app=document.getElementById('app');app.className='B'+(S.lines?(S.lines==='dot'?' lndot':''):' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(centered()&&!S.diary&&S.view==='log'?' loff':'');
+ apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(centered()&&!S.diary&&S.view==='log'?' loff':'');
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.16</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"',S.lines==='dot'?'Line dot':'Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.17</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
@@ -455,7 +455,7 @@ document.addEventListener('click',function(e){if(document.getElementById('app').
  if(t.hasAttribute('data-done')){closeEdit();render();return}
  if(t.dataset.vw){closeEdit();S.view=t.dataset.vw;render();return}
  if(t.id==='add'){save();return}
- if(t.id==='ln'){S.lines=!S.lines?true:S.lines==='dot'?false:'dot';sv('dl_ln2',S.lines);render();return}
+ if(t.id==='ln'){S.lines=!S.lines;sv('dl_ln',S.lines);render();return}
  if(t.id==='dy'){toggleLog();return}
  if(t.id==='thm'){S.thermal=!S.thermal;if(S.thermal&&TH.tsel==='off'){TH.tsel='auto';txNext();thSave();if(th.onpi)th.onpi()}sv('dl_thermal',S.thermal);render();return}
  if(t.dataset.bg){S.bg=+t.dataset.bg;sv('dl_bg',S.bg);render();return}

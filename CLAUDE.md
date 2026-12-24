@@ -17,7 +17,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Push lên `main` làm Pages tự dựng lại (1-2 phút). Sau khi sửa, kiểm tra cú pháp JS và thử logic với endpoint giả (Playwright) trước khi push.
 
 ## Giao diện (kiểu Swiss, v1 chốt 2026-12-08)
-- Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line (từ v1.16) có 3 nấc: dot (mặc định) / off / on; vạch nằm giữa các log, thêm gạch ngang liền ngăn ngày với log (lưu ở `dl_ln2`).
+- Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line mặc định off (v1.16 từng thử vạch giữa các log và gạch ngăn ngày, Luiz chê nhiều gạch, v1.17 bỏ).
 - Menu LUÔN ở đáy màn hình (cả PC và điện thoại), sát mép dưới, log mờ dần (gradient) vào menu. Trạng thái đồng bộ là một mục trong menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện số bản ở menu, bắt đầu "v1.00"; mỗi lần sửa app tăng 0.01 (v1.01, v1.02...).
 - App tự nhận web (≥641px) hay điện thoại; không có nút Mobile (bỏ từ v1.02).
 - PC (từ v1.02): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d7 phải; synced c2 d10; Log on/off c3 d5 phải; Logging c4 d6; Graph c4 d7; Light c5 d6; Grey c5 d7; Dark c5 d9; Dots 1 c8 d10 phải; Dots 2 c9 d9; Line c9 d10 phải.
