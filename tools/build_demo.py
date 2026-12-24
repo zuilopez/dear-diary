@@ -34,15 +34,17 @@ def thumbs():
         b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':480,'height':270})
         g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url=='http://app.test/' else r.abort());g.goto('http://app.test/')
         # each texture on its own colours; the others on a dark blue to orange set
-        return g.evaluate("""()=>{var [th,TH,init,pal,draw,X]=T,o={};var c=document.createElement('canvas');c.width=132;c.height=74;init();Object.keys(X).forEach(k=>{TH.tsel=k;TH.tex=k;TH.cyc='off';TH.pi=TH.pals.findIndex(p=>p.name==='Refracted glass');th.ci=TH.pi;pal();th.ph=k==='glow'?.1:.6;th.old=null;draw(true);c.getContext('2d').drawImage(th.gl.canvas,0,0,132,74);o[k]=c.toDataURL('image/jpeg',.7)});return o}""")
+        g.evaluate('T[2]()');g.wait_for_function('T[0].lg')
+        return g.evaluate("""()=>{var [th,TH,init,pal,draw,X]=T,o={},bad=0;var c=document.createElement('canvas');c.width=132;c.height=74;init();Object.keys(X).forEach(k=>{TH.tsel=k;TH.tex=k;TH.cyc='off';TH.pi=TH.pals.findIndex(p=>p.name==='Refracted glass');th.ci=TH.pi;pal();th.ph=k==='glow'?.1:.6;th.old=null;draw(true);if(!th.lg&&k==='glow')bad=1;c.getContext('2d').drawImage(th.gl.canvas,0,0,132,74);o[k]=c.toDataURL('image/jpeg',.7)});return o}""")
 TITLE=r"<title>.*?</title>"
 w=base('true',ver+' demo');w=sub(w,TITLE,'<title>Dear Diary demo Thermal</title>')
 w=rep(w,'</style></head><body>',(D/'panel.css').read_text('utf8')+'</style></head><body>\n<div class="demo">demo · sample data</div>')
 # the panel's settings are kept in this browser
-w=rep(w,"(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot}})();","""TH.v=8;var THDEF=JSON.stringify(TH);
+w=rep(w,"(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot}})();","""TH.v=9;var THDEF=JSON.stringify(TH);
 (function(){var c=null,o=JSON.parse(THDEF);try{c=JSON.parse(localStorage.getItem('dl_thcfg'))}catch(e){}if(!c||!c.pals||!c.pals.length)return;
  /* settings saved before v1.20: keep them, add what is new */
  if(!(c.v>=8)){c.ts=c.ts||{};c.ts.glass=(c.ts.glass||1)*2;if(c.sc&&c.sc.glow===.65)c.sc.glow=.55;c.ps={flare:[.2,.1]};c.dots=true;c.v=8;o.pals.forEach(function(p){if(!c.pals.some(function(x){return x.name===p.name}))c.pals.push(p)})}
+ if(!(c.v>=9)){if(c.sc)c.sc.glow=1;c.v=9}
  Object.keys(c).forEach(function(k){TH[k]=c[k]});['ts','sc','ps','rt','rv'].forEach(function(k){TH[k]=TH[k]||{}})})();""")
 w=rep(w,"function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot})}","function thSave(){try{localStorage.setItem('dl_thcfg',JSON.stringify(TH))}catch(e){}}")
 w=rep(w,'/* glowing dot grid:',(D/'panel.js').read_text('utf8').replace('/*THUMBS*/{}',json.dumps(thumbs()))+'/* glowing dot grid:')

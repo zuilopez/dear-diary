@@ -60,6 +60,8 @@
   else if(has('del')){if(n<2)return;TH.pals.splice(TH.pi,1);sel=0;thJump(Math.min(TH.pi,n-2))}
   else if(has('reset')){var r=JSON.parse(THDEF);Object.keys(r).forEach(function(m){TH[m]=r[m]});thJump(0);txNext();render(true)}
   else return;ui();redraw()});
+ /* a click in the panel is not a click on empty space */
+ P.addEventListener('click',function(e){e.stopPropagation()});
  P.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset.pal)e.target.click()});
  /* drag a palette into the other frame to move it to that group */
  function over(e){return sw>=0&&e.target.closest?e.target.closest('[data-g]'):null}

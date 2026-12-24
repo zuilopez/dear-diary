@@ -57,10 +57,12 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 
 ## v1.20 (chờ Luiz duyệt demo mobile)
 - Điện thoại chạy như web (zen khi mở, ô nhập ở giữa khi Log off, Log trượt, tag mờ/sáng, tag mới chưa có log thì không lọc) nhưng không có nền động, chỉ 3 theme.
-- Sửa lần 3 (24/12, 11:38). GIỮ gạch dưới ô nhập và "Enter to save", nhưng mờ hơn chữ gợi ý (cùng cấp với "ctrl F"; "ctrl F" nằm sát phải của gạch search).
-- Câu gợi ý trong ô nhập xếp thành khối 2-3 dòng bên trái (`.ph`, rộng 8.4em), web và điện thoại; tag gợi ý dưới ô nhập cũng canh trái. Gõ vào thì ô rộng ra nhưng không thấp hơn khối gợi ý.
-- Web: không còn danh sách tag dưới ô nhập (chỉ còn hàng gợi ý lúc gõ, và tag đang lọc). Search ẩn, hiện khi Ctrl F hoặc rê chuột vào góc trên trái. Log off thì menu đáy ẩn, rê chuột xuống đáy mới hiện. Line on: vạch 65%.
+- Hai chế độ (sửa lần 4, 24/12): NHẬP (`.zen`): chỉ có ô nhập, gạch và "Enter to save" DƯỚI gạch, canh phải, mờ; menu, search, log ẩn. XEM: bấm chỗ trống thì menu, log hiện và "Enter to save" mất. Gõ hoặc bấm vào ô nhập là về NHẬP, Enter lưu xong là về XEM.
+- Câu gợi ý nằm sát gạch, 2 dòng ngắt cố định trong `PH`. Không để dòng nào chỉ có 1 chữ (mồ côi), kể cả hàng tag và log (`text-wrap`).
+- Web: không có tag dưới ô nhập, không gợi ý tag; gắn bằng `#tag`. Đang lọc tag (từ Graph) thì tag đó mới hiện. Search chỉ hiện khi Ctrl F hoặc rê chuột góc trên trái; lúc NHẬP rê xuống đáy thì menu hiện. "ctrl F" sát phải gạch search, mờ. Line on: vạch 65%.
+- Search điện thoại: chỉ có chữ, bấm vào mới hiện gạch.
 - Điện thoại: menu 3 cột: Log on/off + Graph | Light, Grey, Dark | Daily log, số bản, sync. Không có Logging, không có Line. Bấm Graph lần nữa là về log. Bàn phím Android gửi Enter kiểu xuống dòng cũng lưu.
 - Mặc định Dots 2, chấm chạy cả khi Thermal bật.
-- Texture: mỗi kiểu có `TH.sc` (scale), `TH.ts` (pace), `TH.ps` (position), `TH.rt` (direction, độ), `TH.rv` (chạy ngược). Glass pace x2, Wormhole hút vào trong, Ridged và Alligator bỏ lớp hạt nhỏ, Heat glow xoay vòng cây thông / tròn / trăng lưỡi liềm / sao 7 cánh (dịp Noel), thêm Clouds, Flare, Bokeh. Bảng màu có cờ thứ 5 chỉ đi với texture của nó.
+- Texture: mỗi kiểu có `TH.sc` (scale), `TH.ts` (pace), `TH.ps` (position), `TH.rt` (direction, độ), `TH.rv` (chạy ngược). Glass pace x2, Wormhole hút vào trong, Ridged và Alligator bỏ lớp nhỏ, Heat glow là 2 logo afterrock, mỗi logo 10 giây (ảnh khoảng cách `THLOGO`, texture unit 1), thêm Clouds, Flare, Bokeh. Bảng màu có cờ thứ 5 chỉ đi với texture của nó.
+- HẠT VỤN: trong shader luôn viết `i=floor(p+U); f=p-i`, KHÔNG dùng `fract(p)` cạnh `floor(p)`: card NVIDIA làm tròn hai hàm lệch nhau, ra các điểm ảnh lẻ, mở càng lâu càng nhiều (đo trên RTX 5090: 76 hạt xuống 0). Máy ảo của Claude không hiện lỗi này.
 - Demo: `python3 tools/build_demo.py OUT` dựng cả demo web (có bảng chỉnh `tools/panel.js`) lẫn demo mobile từ chính `index.html`. Sửa app rồi dựng lại, đừng sửa tay trong demo.
