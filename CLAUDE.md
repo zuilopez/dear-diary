@@ -17,7 +17,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Push lên `main` làm Pages tự dựng lại (1-2 phút). Sau khi sửa, kiểm tra cú pháp JS và thử logic với endpoint giả (Playwright) trước khi push.
 
 ## Giao diện (kiểu Swiss, v1 chốt 2026-12-08)
-- Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line mặc định off.
+- Font Google Sans Flex. Không dùng Poppins. Theme Light / Grey / Dark; mặc định Grey (#dcdcde). Line (từ v1.16) có 3 nấc: dot (mặc định) / off / on; vạch nằm giữa các log, thêm gạch ngang liền ngăn ngày với log (lưu ở `dl_ln2`).
 - Menu LUÔN ở đáy màn hình (cả PC và điện thoại), sát mép dưới, log mờ dần (gradient) vào menu. Trạng thái đồng bộ là một mục trong menu; bấm để đồng bộ, "Connection" chỉ hiện khi offline. Hiện số bản ở menu, bắt đầu "v1.00"; mỗi lần sửa app tăng 0.01 (v1.01, v1.02...).
 - App tự nhận web (≥641px) hay điện thoại; không có nút Mobile (bỏ từ v1.02).
 - PC (từ v1.02): lưới 9 cột, menu 10 dòng cao 15px. Daily log c1 d6; version c1 d7 phải; synced c2 d10; Log on/off c3 d5 phải; Logging c4 d6; Graph c4 d7; Light c5 d6; Grey c5 d7; Dark c5 d9; Dots 1 c8 d10 phải; Dots 2 c9 d9; Line c9 d10 phải.
@@ -45,7 +45,8 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Chỉ có trên máy tính (`moving()`: cửa sổ ≥641px VÀ có chuột). Từ v1.15 điện thoại (cả khi xoay ngang) chỉ có 3 theme Light / Grey / Dark, nền trơn hoàn toàn: không map, không Thermal, không chấm nền, không nút Dots, cho nhẹ.
 - MAP = texture động (WebGL), luôn chạy dù Thermal tắt; khi đó lấy tông xám của theme (`THGREY`). THERMAL = bật màu. `mapOn()` có map, `thOn()` có màu.
 - Menu texture cạnh nút Thermal: Off / Auto / 20 kiểu (`THTEX`). Auto (mặc định) đổi kiểu mỗi lần mở app hoặc bấm lại Auto. Lựa chọn lưu ở `dl_tex`. Mỗi texture là một shader riêng, chỉ build khi dùng.
-- 31 bảng màu (`THSET`), tự đổi mượt mỗi 15 giây, tốc độ 0.05; tốc độ / cỡ riêng từng texture ở `TH.ts` / `TH.sc`. Texture có màu riêng (tham số thứ 5) bắt đầu bằng bảng của nó.
+- 31 bảng màu (`THSET`), tự đổi mượt mỗi 30 giây (từ v1.16), tốc độ 0.05; tốc độ / cỡ riêng từng texture ở `TH.ts` / `TH.sc`. Texture có màu riêng (tham số thứ 5) bắt đầu bằng bảng của nó.
 - Màu chữ khi Thermal bật (`TH.tx`): bảng sáng (`l`) và tối (`d`) có bộ riêng: nhóm 1 chữ chính trắng/đen; nhóm 2 phụ và 3 mờ trắng/đen + blend mode. Menu vẽ thêm 2 bản sao `.tb` để mục mờ blend được.
 - Hàm ngẫu nhiên trong shader dùng số nguyên (`m289`, `pm`, `h`), đừng đổi lại sang sin. Vẽ mỗi khung màn hình, card yếu tự xuống ~30fps (`th.slow`).
+- Chấm nền (từ v1.16): mảng chấm hiện và tan dần, không còn bật tắt theo ô chữ nhật; mỗi chấm chuyển dần sang độ đậm mới (`buf`, `ease`). Đừng đưa lại kiểu bật tắt theo ô, Luiz thấy nhiễu.
 - Panel chỉnh chỉ có ở demo. Luiz chỉnh ở demo rồi gửi JSON, Claude đưa vào `TH` / `THSET`.
