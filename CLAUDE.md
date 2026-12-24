@@ -57,3 +57,4 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 
 ## v1.20 (chờ Luiz duyệt demo mobile)
 - Điện thoại chạy như web (zen khi mở, ô nhập ở giữa khi Log off, Log trượt, tag mờ/sáng, tag mới chưa có log thì không lọc) nhưng không có nền động, chỉ 3 theme.
+- Sửa lần 2 (24/12): bỏ gạch dưới ô nhập và chữ "Enter to save" (cả web, Enter vẫn lưu; điện thoại nhận cả Enter kiểu xuống dòng của bàn phím Android). Điện thoại: menu 3 dòng, hàng tag sát lề phải, lúc có hàng gợi ý thì ẩn danh sách tag đầy đủ.

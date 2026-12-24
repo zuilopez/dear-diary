@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .top .m{grid-column:1}
 .vm button+button::before{content:"/";margin:0 .6em;color:var(--lt)}
 .inw{margin:44px 0 22px}
-.fld{position:relative;border-bottom:1px solid var(--ln)}
+.fld{position:relative}
 .fld textarea{display:block;width:100%;resize:none;overflow:hidden;background:transparent;color:inherit;border:0;padding:38px 130px 8px 0;font:300 20px/1.2 var(--f);outline:0;border-radius:0}
 .fld textarea::placeholder{color:var(--lt)}
 .ent{position:absolute;right:0;bottom:8px;font:300 20px/1.2 var(--f);text-align:right;pointer-events:none}
@@ -143,7 +143,7 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .srch{grid-column:1;grid-row:1;align-self:start;position:relative;top:-84px;margin:0}
 .pc .srch input{font-size:12px}
 .pc .inb{grid-column:1 / -1;grid-row:1;text-align:center}
-.pc .fld textarea,.pc .ent{font-size:32px}
+.pc .fld textarea{font-size:32px;padding-right:0}
 .pc h2.wd{grid-column:1 / 4}
 .pc .dt{grid-column:4}
 .pc .cnt{grid-column:9;position:relative;top:4px}
@@ -182,6 +182,13 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .B:not(.pc) .fld textarea{font-size:32px;padding:8px 0}.B:not(.pc) .ent{position:static}.B:not(.pc) .ent button{display:block;margin-left:auto}
 .B:not(.pc) .tx{font-size:14px}.B:not(.pc) .wd{font-size:28px}.B:not(.pc) .dt{font-weight:200}.B:not(.pc) .hd .cnt{margin-left:auto}.B:not(.pc) .tg{font-size:12px}
 .B:not(.pc) .hd{border-bottom-color:transparent}.B:not(.pc) .dv{display:none}
+/* phone v1.20: menu in 3 rows, tags flush right, only the suggestions while typing */
+.B:not(.pc){padding-bottom:calc(160px + env(safe-area-inset-bottom))}.B.loff:not(.pc){padding-bottom:0}
+.B:not(.pc) .top{row-gap:8px}.B:not(.pc) .n-dy{grid-area:3/1}.B:not(.pc) .n-ln{grid-area:3/2/4/4}
+.B:not(.pc) .n-st{grid-area:3/4;justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px}
+.B:not(.pc) .inw .ti{width:64px;padding:1px 0;text-align:right}
+.B:not(.pc) .hint:not(:empty)+.cl [data-sel]{display:none}
+.B:not(.pc) .gv canvas{height:calc(100vh - 264px);height:calc(100dvh - 264px)}
 
 /* Thermal menu item: phone grid pushes Line, Log and the sync line one row down; on PC it sits under Dark */
 .n-thm{white-space:nowrap}
@@ -357,7 +364,7 @@ function render(keep){
  var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.20</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
- o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
+ o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
   tagList().map(function(t){var ct=curTags();return '<button class="'+((ct?ct.indexOf(t)>=0:S.sel[t])?'on':'')+'" data-sel="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+
   '<input class="ti" id="ni" placeholder="+ new tag" maxlength="24" aria-label="New tag" autocapitalize="off"></div></div></div>'+(S.diary?'<div class="dv"></div>':'');
  o+='<div id="list">'+listView()+'</div>';
@@ -441,7 +448,10 @@ function syncLast(){var L=S.last,r=L&&lastRow();if(r&&!r.pend&&r.tags.slice().so
 function save(){var v=S.draft.trim();if(!v)return;hashTags(v).forEach(function(t){S.sel[t]=1});v=v.replace(HASH,'$1$2').replace(/[ \t]{2,}/g,' ').trim()||v;var ni=document.getElementById('ni'),nv=ni&&ni.value.trim().toLowerCase().replace(/^#/,'').replace(/[^\w-]/g,'');if(nv)S.sel[nv]=1;
  var at=new Date().toISOString();S.last={at:at,text:v,tags:Object.keys(S.sel)};S.pend.push({at:at,text:v,tags:Object.keys(S.sel)});sv('dl_pend',S.pend);S.draft='';S.sel={};nextPh();render(true);
  flush().then(function(){if(!S.pend.length)return load()})}
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='q'){S.draft=t.value;if(t.value&&S.last){S.last=null;[].forEach.call(document.querySelectorAll('[data-sel]'),function(b){b.className=S.sel[b.dataset.sel]?'on':''})}grow(t);paintHint();clearTimeout(zt);if(S.zen&&t.value.trim())zt=setTimeout(unzen,2500)}
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='q'){
+ /* some Android keyboards send Enter as a plain line break: on a phone that saves too */
+ if(!fine.matches&&(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')){var c=t.selectionStart;S.draft=t.value.slice(0,c-1)+t.value.slice(c);t.value=S.draft;unzen();if(S.draft.trim()){save();return}}
+ S.draft=t.value;if(t.value&&S.last){S.last=null;[].forEach.call(document.querySelectorAll('[data-sel]'),function(b){b.className=S.sel[b.dataset.sel]?'on':''})}grow(t);paintHint();clearTimeout(zt);if(S.zen&&t.value.trim())zt=setTimeout(unzen,2500)}
  /* only the list is redrawn, so typing is never interrupted */
  if(t.id==='find'){S.find=t.value;var l=document.getElementById('list');if(l)l.innerHTML=listView()}});
 document.addEventListener('keydown',function(e){var t=e.target;
