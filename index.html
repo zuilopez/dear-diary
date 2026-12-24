@@ -150,14 +150,14 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .ct{grid-column:4 / 9}
 .pc .tg{grid-column:9}
 /* PC: all tags faded; a picked tag lights up under the input and in the log */
-.pc .inw .cl button{color:var(--mut)}.pc .inw .cl button.on,.pc .tg span.on{color:var(--tx)}
+.B .inw .cl button{color:var(--mut)}.B .inw .cl button.on,.tg span.on{color:var(--tx)}
 .pc.loff{padding-bottom:0}.pc.loff .inw{margin-bottom:0}
 /* PC zen: only the input until Enter, a typing pause or a click on empty space */
-.pc.zen{min-height:100vh;cursor:pointer}
-.pc.zen .top,.pc.zen .srch,.pc.zen .cl,.pc.zen #list{visibility:hidden}
-.pc.unz .top,.pc.unz .srch,.pc.unz .cl{animation:fade .6s ease both}
+.B.zen{min-height:100vh;cursor:pointer}
+.B.zen .top,.B.zen .srch,.B.zen .cl,.B.zen #list{visibility:hidden}
+.B.unz .top,.B.unz .srch,.B.unz .cl{animation:fade .6s ease both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.pc.unz *{animation:none}}
+@media (prefers-reduced-motion:reduce){.B.unz *{animation:none}}
 .tg [data-et]{cursor:pointer}.tg .add{color:var(--lt)}
 .ted{margin-top:8px}
 /* web: hovering an entry's text or tags says what a click does */
@@ -177,7 +177,11 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .inw .cl.hint .hl{color:var(--lt);font-size:11px}
 .inw .cl{justify-content:flex-end}
 .B.loff{padding-bottom:0}.loff .inw{margin-bottom:0}
-.pc.zen .cl.hint{visibility:visible}
+.B.zen .cl.hint{visibility:visible}
+/* phone sizes Luiz picked */
+.B:not(.pc) .fld textarea{font-size:32px;padding:8px 0}.B:not(.pc) .ent{position:static}.B:not(.pc) .ent button{display:block;margin-left:auto}
+.B:not(.pc) .tx{font-size:14px}.B:not(.pc) .wd{font-size:28px}.B:not(.pc) .dt{font-weight:200}.B:not(.pc) .hd .cnt{margin-left:auto}.B:not(.pc) .tg{font-size:12px}
+.B:not(.pc) .hd{border-bottom-color:transparent}.B:not(.pc) .dv{display:none}
 
 /* Thermal menu item: phone grid pushes Line, Log and the sync line one row down; on PC it sits under Dark */
 .n-thm{white-space:nowrap}
@@ -221,7 +225,6 @@ var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:ld
 var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
 /* moving backgrounds are for computers: a wide window and a mouse, so a phone held sideways stays plain too */
 function moving(){return wide.matches&&fine.matches}
-function centered(){return wide.matches||fine.matches}
 var PH=['what did you just finish','done anything this hour','what happened a while ago','jot it down before it slips','what got done since last time','a few minutes ago, you...','earlier today, you...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
 nextPh();S.thermal=ld('dl_thermal',false);
@@ -236,8 +239,8 @@ document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.al
 function canEdit(){return S.rows.some(function(r){return r.v>=2})}
 function ek(at,text){return at+'|'+text}
 /* on the web, with the log off */
-var zt=0;S.zen=wide.matches;if(S.zen)S.diary=false;
-function zenNow(){return !!(S.zen&&wide.matches&&S.cfg&&!S.setup&&S.view==='log')}
+var zt=0;S.zen=true;S.diary=false;
+function zenNow(){return !!(S.zen&&S.cfg&&!S.setup&&S.view==='log')}
 function unzen(){clearTimeout(zt);if(!S.zen)return;S.zen=false;var a=document.getElementById('app');if(!a.classList.contains('zen'))return;a.classList.remove('zen');a.classList.add('unz');setTimeout(function(){a.classList.remove('unz')},700)}
 /* web with Log off: the typing line sits at the middle of the screen; search stays at the top */
 function place(){var a=document.getElementById('app'),w=a.querySelector('.inw');if(!w)return;var s=w.querySelector('.srch'),q=w.querySelector('#q'),ib=w.querySelector('.inb');w.style.marginTop='';s.style.marginTop='';ib.style.marginTop='';if(!a.classList.contains('loff'))return;
@@ -251,7 +254,7 @@ function allRows(){var ov={};S.edits.forEach(function(x){ov[ek(x.at,x.text)]=x.t
  var a=S.rows.map(function(r){var n=norm(r);n.k=ek(r.at,n.text);n.at=r.at;if(ov[n.k])n.tags=ov[n.k].slice();return n}).concat(S.pend.map(function(p){var n=norm({at:p.at,text:p.text,tags:p.tags.join(','),pend:true});n.at=p.at;n.k=ek(p.at,p.text);return n}));return a.filter(function(r){return !isNaN(r.d)}).sort(function(a,b){return b.d-a.d})}
 function isPc(){return document.getElementById('app').classList.contains('pc')}
 /* on PC a new tag that no entry has yet does not filter the log */
-function fset(){var f=Object.keys(S.sel);if(!isPc())return f;var c={};allRows().forEach(function(r){r.tags.forEach(function(t){c[t]=1})});return f.filter(function(t){return c[t]})}
+function fset(){var f=Object.keys(S.sel),c={};allRows().forEach(function(r){r.tags.forEach(function(t){c[t]=1})});return f.filter(function(t){return c[t]})}
 /* search ignores case and Vietnamese accents */
 function plain(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0111/g,'d')}
 function vis(){var f=fset(),q=plain(S.find.trim());return allRows().filter(function(r){return (S.ed&&r.k===S.ed)||f.every(function(t){return r.tags.indexOf(t)>=0})&&(!q||plain(r.text).indexOf(q)>=0)})}
@@ -347,11 +350,11 @@ function listView(){var o='';S.keys=[];
   o+='</section>'});
  return o}
 function render(keep){
- apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(centered()&&!S.diary&&S.view==='log'?' loff':'');
+ apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(!S.diary&&S.view==='log'?' loff':'');
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.19</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.20</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
@@ -370,7 +373,7 @@ function reveal(){if(!S.anim)return;S.anim=false;[].forEach.call(document.queryS
 /* Log on/off. Web: the input slides up, then the list drops in; off folds the list, then the input slides back to the middle.
    Phone: the input stays put */
 function toggleLog(){if(S.folding)return;closeEdit();var still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
- function swap(){var box=isPc()&&!still&&document.querySelector('.inb'),from=box?box.getBoundingClientRect().top:0;
+ function swap(){var box=!still&&document.querySelector('.inb'),from=box?box.getBoundingClientRect().top:0;
   S.folding=false;S.diary=!S.diary;S.anim=S.diary;S.wait=S.diary&&box?500:0;sv('dl_diary',S.diary);if(!S.diary&&box)window.scrollTo(0,0);render();
   var to=box&&document.querySelector('.inb');if(to&&to.animate){var d=from-to.getBoundingClientRect().top;if(d)to.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:500,easing:'ease-in-out'})}}
  var els=[].slice.call(document.querySelectorAll('.day .hd,.day .e')).reverse();

@@ -54,3 +54,6 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 ## v1.19
 - Auto: mỗi 15 giây (`TH.sec`) đổi sang shape khác, hoà dần 2,5 giây; cứ 3 shape thì đổi màu một lần. Chọn cố định một shape thì chỉ màu đổi, mỗi 15 giây.
 - Shape và màu đều random theo VÒNG (`bag()`): đi hết một vòng mới lặp, hai lần gặp lại cách nhau ít nhất nửa vòng. Vòng nhớ ở `dl_bag`.
+
+## v1.20 (chờ Luiz duyệt demo mobile)
+- Điện thoại chạy như web (zen khi mở, ô nhập ở giữa khi Log off, Log trượt, tag mờ/sáng, tag mới chưa có log thì không lọc) nhưng không có nền động, chỉ 3 theme.
