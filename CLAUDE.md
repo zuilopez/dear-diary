@@ -50,3 +50,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Hàm ngẫu nhiên trong shader dùng số nguyên (`m289`, `pm`, `h`), đừng đổi lại sang sin. Vẽ mỗi khung màn hình, card yếu tự xuống ~30fps (`th.slow`).
 - Chấm nền (từ v1.16): mảng chấm hiện và tan dần, không còn bật tắt theo ô chữ nhật; mỗi chấm chuyển dần sang độ đậm mới (`buf`, `ease`). Đừng đưa lại kiểu bật tắt theo ô, Luiz thấy nhiễu.
 - Panel chỉnh chỉ có ở demo. Luiz chỉnh ở demo rồi gửi JSON, Claude đưa vào `TH` / `THSET`.
+
+## v1.19
+- Auto: mỗi 15 giây (`TH.sec`) đổi sang shape khác, hoà dần 2,5 giây; cứ 3 shape thì đổi màu một lần. Chọn cố định một shape thì chỉ màu đổi, mỗi 15 giây.
+- Shape và màu đều random theo VÒNG (`bag()`): đi hết một vòng mới lặp, hai lần gặp lại cách nhau ít nhất nửa vòng. Vòng nhớ ở `dl_bag`.
