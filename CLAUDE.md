@@ -55,11 +55,12 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Auto: mỗi 15 giây (`TH.sec`) đổi sang shape khác, hoà dần 2,5 giây; cứ 3 shape thì đổi màu một lần. Chọn cố định một shape thì chỉ màu đổi, mỗi 15 giây.
 - Shape và màu đều random theo VÒNG (`bag()`): đi hết một vòng mới lặp, hai lần gặp lại cách nhau ít nhất nửa vòng. Vòng nhớ ở `dl_bag`.
 
-## v1.20 (chờ Luiz duyệt demo mobile)
+## v1.20 (lên app 24/12/2026)
 - Điện thoại chạy như web (zen khi mở, ô nhập ở giữa khi Log off, Log trượt, tag mờ/sáng, tag mới chưa có log thì không lọc) nhưng không có nền động, chỉ 3 theme.
 - Hai chế độ (sửa lần 4, 24/12): NHẬP (`.zen`): chỉ có ô nhập, gạch và "Enter to save" DƯỚI gạch, canh phải, mờ; menu, search, log ẩn. XEM: bấm chỗ trống thì menu, log hiện và "Enter to save" mất. Gõ hoặc bấm vào ô nhập là về NHẬP, Enter lưu xong là về XEM.
 - Câu gợi ý nằm sát gạch, 2 dòng ngắt cố định trong `PH`. Không để dòng nào chỉ có 1 chữ (mồ côi), kể cả hàng tag và log (`text-wrap`).
 - Web: không có tag dưới ô nhập, không gợi ý tag; gắn bằng `#tag`. Đang lọc tag (từ Graph) thì tag đó mới hiện. Search chỉ hiện khi Ctrl F hoặc rê chuột góc trên trái; lúc NHẬP rê xuống đáy thì menu hiện. "ctrl F" sát phải gạch search, mờ. Line on: vạch 65%.
+- Web: gạch dưới ô nhập và "Enter to save" chỉ hiện khi đã gõ chữ; ô trống thì không có gạch. Gạch search web chỉ hiện khi đang dùng ô search. (Điện thoại: gạch ô nhập vẫn luôn có.)
 - Search điện thoại: chỉ có chữ, bấm vào mới hiện gạch.
 - Điện thoại: menu 3 cột: Log on/off + Graph | Light, Grey, Dark | Daily log, số bản, sync. Không có Logging, không có Line. Bấm Graph lần nữa là về log. Bàn phím Android gửi Enter kiểu xuống dòng cũng lưu.
 - Mặc định Dots 2, chấm chạy cả khi Thermal bật.

@@ -183,6 +183,9 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 /* Enter to save hangs under the line, and only while writing */
 .B .ent{position:absolute;top:100%;bottom:auto;right:0;line-height:1;opacity:0;transition:opacity .25s}.B .ent button{pointer-events:none;padding:6px 0 0}
 .B.zen .ent{opacity:1}.B.zen .ent button{pointer-events:auto}
+/* web: the line, and Enter to save under it, come only once something is typed; the search line once the box is in use */
+.pc .fld{transition:border-color .25s}.pc .fld:has(textarea.ph){border-color:transparent}.B.pc .fld:has(textarea.ph) .ent{opacity:0}.B.pc .fld:has(textarea.ph) .ent button{pointer-events:none}
+.pc .srch:not(:focus-within):not(:has(input:not(:placeholder-shown))){border-color:transparent}
 /* two views: writing (zen) shows the input alone; a click on empty space brings the interface back */
 .B :is(.top,.srch,#list,.cl){transition:opacity .25s}
 .B.zen :is(.top,.srch,#list,.cl:not(.hint)){opacity:0;pointer-events:none}
@@ -420,8 +423,8 @@ function toggleLog(){if(S.folding)return;closeEdit();var still=window.matchMedia
  [].forEach.call(document.querySelectorAll('#dy'),function(b){b.textContent='Log off';b.className='n-dy off'});
  S.folding=true;var last=0;els.forEach(function(el,i){var wait=Math.min(i*25,150);last=Math.max(last,wait);el.classList.remove('reveal');el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],{duration:180,delay:wait,easing:'ease-in',fill:'forwards'})});
  setTimeout(swap,last+190)}
-/* empty: the prompt sets the height. Typing keeps at least that height, so the line below does not jump */
-function grow(q){var e=!q.value;q.classList.toggle('ph',e);if(e)q.value=q.placeholder;q.style.height='auto';var n=q.scrollHeight;if(e){S.phH=n;q.value=''}q.style.height=Math.max(n,S.phH||0)+'px'}
+/* empty: the prompt sets the height; typed words always sit right on the line */
+function grow(q){var e=!q.value;q.classList.toggle('ph',e);if(e)q.value=q.placeholder;q.style.height='auto';var n=q.scrollHeight;if(e)q.value='';q.style.height=n+'px'}
 window.addEventListener('resize',function(){var q=document.getElementById('q');if(q){grow(q);place()}});
 if(wide.addEventListener)wide.addEventListener('change',function(){render()});
 if(document.fonts)document.fonts.ready.then(function(){var q=document.getElementById('q');if(q){grow(q);place()}});
