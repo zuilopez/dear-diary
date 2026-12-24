@@ -45,7 +45,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Chỉ có trên máy tính (`moving()`: cửa sổ ≥641px VÀ có chuột). Từ v1.15 điện thoại (cả khi xoay ngang) chỉ có 3 theme Light / Grey / Dark, nền trơn hoàn toàn: không map, không Thermal, không chấm nền, không nút Dots, cho nhẹ.
 - MAP = texture động (WebGL), luôn chạy dù Thermal tắt; khi đó lấy tông xám của theme (`THGREY`). THERMAL = bật màu. `mapOn()` có map, `thOn()` có màu.
 - Menu texture cạnh nút Thermal: Off / Auto / 20 kiểu (`THTEX`). Auto (mặc định) đổi kiểu mỗi lần mở app hoặc bấm lại Auto. Lựa chọn lưu ở `dl_tex`. Mỗi texture là một shader riêng, chỉ build khi dùng.
-- 31 bảng màu (`THSET`), tự đổi mượt mỗi 30 giây (từ v1.16), tốc độ 0.05; tốc độ / cỡ riêng từng texture ở `TH.ts` / `TH.sc`. Texture có màu riêng (tham số thứ 5) bắt đầu bằng bảng của nó.
+- 18 bảng màu Luiz chọn (`THSET`: tên, màu, nhóm l/d, vị trí màu), tự đổi mượt mỗi 15 giây (từ v1.18, Luiz chê 30 quá lâu), độ mềm 2.5, tắt chấm nền khi Thermal bật (`TH.dots`), tốc độ 0.05; tốc độ / cỡ riêng từng texture ở `TH.ts` / `TH.sc`. Texture có màu riêng (tham số thứ 5) bắt đầu bằng bảng của nó.
 - Màu chữ khi Thermal bật (`TH.tx`): bảng sáng (`l`) và tối (`d`) có bộ riêng: nhóm 1 chữ chính trắng/đen; nhóm 2 phụ và 3 mờ trắng/đen + blend mode. Menu vẽ thêm 2 bản sao `.tb` để mục mờ blend được.
 - Hàm ngẫu nhiên trong shader dùng số nguyên (`m289`, `pm`, `h`), đừng đổi lại sang sin. Vẽ mỗi khung màn hình, card yếu tự xuống ~30fps (`th.slow`).
 - Chấm nền (từ v1.16): mảng chấm hiện và tan dần, không còn bật tắt theo ô chữ nhật; mỗi chấm chuyển dần sang độ đậm mới (`buf`, `ease`). Đừng đưa lại kiểu bật tắt theo ô, Luiz thấy nhiễu.
