@@ -150,14 +150,14 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .ct{grid-column:4 / 9}
 .pc .tg{grid-column:9}
 /* PC: all tags faded; a picked tag lights up under the input and in the log */
-.pc .inw .cl button{color:var(--mut)}.pc .inw .cl button.on,.pc .tg span.on{color:var(--tx)}
+.B .inw .cl button{color:var(--mut)}.B .inw .cl button.on,.tg span.on{color:var(--tx)}
 .pc.loff{padding-bottom:0}.pc.loff .inw{margin-bottom:0}
 /* PC zen: only the input until Enter, a typing pause or a click on empty space */
-.pc.zen{min-height:100vh;cursor:pointer}
-.pc.zen .top,.pc.zen .srch,.pc.zen .cl,.pc.zen #list{visibility:hidden}
-.pc.unz .top,.pc.unz .srch,.pc.unz .cl{animation:fade .6s ease both}
+.B.zen{min-height:100vh;cursor:pointer}
+.B.zen .top,.B.zen .srch,.B.zen .cl,.B.zen #list{visibility:hidden}
+.B.unz .top,.B.unz .srch,.B.unz .cl{animation:fade .6s ease both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.pc.unz *{animation:none}}
+@media (prefers-reduced-motion:reduce){.B.unz *{animation:none}}
 .tg [data-et]{cursor:pointer}.tg .add{color:var(--lt)}
 .ted{margin-top:8px}
 /* web: hovering an entry's text or tags says what a click does */
@@ -177,7 +177,11 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .inw .cl.hint .hl{color:var(--lt);font-size:11px}
 .inw .cl{justify-content:flex-end}
 .B.loff{padding-bottom:0}.loff .inw{margin-bottom:0}
-.pc.zen .cl.hint{visibility:visible}
+.B.zen .cl.hint{visibility:visible}
+/* phone sizes Luiz picked */
+.B:not(.pc) .fld textarea{font-size:32px;padding:8px 0}.B:not(.pc) .ent{position:static}.B:not(.pc) .ent button{display:block;margin-left:auto}
+.B:not(.pc) .tx{font-size:14px}.B:not(.pc) .wd{font-size:28px}.B:not(.pc) .dt{font-weight:200}.B:not(.pc) .hd .cnt{margin-left:auto}.B:not(.pc) .tg{font-size:12px}
+.B:not(.pc) .hd{border-bottom-color:transparent}.B:not(.pc) .dv{display:none}
 
 /* Thermal menu item: phone grid pushes Line, Log and the sync line one row down; on PC it sits under Dark */
 .n-thm{white-space:nowrap}
@@ -221,7 +225,6 @@ var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:ld
 var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
 /* moving backgrounds are for computers: a wide window and a mouse, so a phone held sideways stays plain too */
 function moving(){return wide.matches&&fine.matches}
-function centered(){return wide.matches||fine.matches}
 var PH=['what did you just finish','done anything this hour','what happened a while ago','jot it down before it slips','what got done since last time','a few minutes ago, you...','earlier today, you...'];
 function nextPh(){var last=ld('dl_ph',''),p;do{p=PH[Math.floor(Math.random()*PH.length)]}while(p===last);S.ph=p;sv('dl_ph',p)}
 nextPh();S.thermal=ld('dl_thermal',false);
@@ -236,8 +239,8 @@ document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.al
 function canEdit(){return S.rows.some(function(r){return r.v>=2})}
 function ek(at,text){return at+'|'+text}
 /* on the web, with the log off */
-var zt=0;S.zen=wide.matches;if(S.zen)S.diary=false;
-function zenNow(){return !!(S.zen&&wide.matches&&S.cfg&&!S.setup&&S.view==='log')}
+var zt=0;S.zen=true;S.diary=false;
+function zenNow(){return !!(S.zen&&S.cfg&&!S.setup&&S.view==='log')}
 function unzen(){clearTimeout(zt);if(!S.zen)return;S.zen=false;var a=document.getElementById('app');if(!a.classList.contains('zen'))return;a.classList.remove('zen');a.classList.add('unz');setTimeout(function(){a.classList.remove('unz')},700)}
 /* web with Log off: the typing line sits at the middle of the screen; search stays at the top */
 function place(){var a=document.getElementById('app'),w=a.querySelector('.inw');if(!w)return;var s=w.querySelector('.srch'),q=w.querySelector('#q'),ib=w.querySelector('.inb');w.style.marginTop='';s.style.marginTop='';ib.style.marginTop='';if(!a.classList.contains('loff'))return;
@@ -251,7 +254,7 @@ function allRows(){var ov={};S.edits.forEach(function(x){ov[ek(x.at,x.text)]=x.t
  var a=S.rows.map(function(r){var n=norm(r);n.k=ek(r.at,n.text);n.at=r.at;if(ov[n.k])n.tags=ov[n.k].slice();return n}).concat(S.pend.map(function(p){var n=norm({at:p.at,text:p.text,tags:p.tags.join(','),pend:true});n.at=p.at;n.k=ek(p.at,p.text);return n}));return a.filter(function(r){return !isNaN(r.d)}).sort(function(a,b){return b.d-a.d})}
 function isPc(){return document.getElementById('app').classList.contains('pc')}
 /* on PC a new tag that no entry has yet does not filter the log */
-function fset(){var f=Object.keys(S.sel);if(!isPc())return f;var c={};allRows().forEach(function(r){r.tags.forEach(function(t){c[t]=1})});return f.filter(function(t){return c[t]})}
+function fset(){var f=Object.keys(S.sel),c={};allRows().forEach(function(r){r.tags.forEach(function(t){c[t]=1})});return f.filter(function(t){return c[t]})}
 /* search ignores case and Vietnamese accents */
 function plain(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0111/g,'d')}
 function vis(){var f=fset(),q=plain(S.find.trim());return allRows().filter(function(r){return (S.ed&&r.k===S.ed)||f.every(function(t){return r.tags.indexOf(t)>=0})&&(!q||plain(r.text).indexOf(q)>=0)})}
@@ -347,11 +350,11 @@ function listView(){var o='';S.keys=[];
   o+='</section>'});
  return o}
 function render(keep){
- apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(centered()&&!S.diary&&S.view==='log'?' loff':'');
+ apply();var app=document.getElementById('app');app.className='B'+(S.lines?'':' nolines')+(wide.matches?' pc':'')+(zenNow()?' zen':'')+(!S.diary&&S.view==='log'?' loff':'');
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.18</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.19</div>'+mi('n-log',S.view==='log','data-vw="log"','Logging')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off'))+mi('n-dy',S.diary,'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search'+(wide.matches?'  '+(MAC?'⌘':'ctrl')+' F':'')+'" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'"></div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
@@ -370,7 +373,7 @@ function reveal(){if(!S.anim)return;S.anim=false;[].forEach.call(document.queryS
 /* Log on/off. Web: the input slides up, then the list drops in; off folds the list, then the input slides back to the middle.
    Phone: the input stays put */
 function toggleLog(){if(S.folding)return;closeEdit();var still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
- function swap(){var box=isPc()&&!still&&document.querySelector('.inb'),from=box?box.getBoundingClientRect().top:0;
+ function swap(){var box=!still&&document.querySelector('.inb'),from=box?box.getBoundingClientRect().top:0;
   S.folding=false;S.diary=!S.diary;S.anim=S.diary;S.wait=S.diary&&box?500:0;sv('dl_diary',S.diary);if(!S.diary&&box)window.scrollTo(0,0);render();
   var to=box&&document.querySelector('.inb');if(to&&to.animate){var d=from-to.getBoundingClientRect().top;if(d)to.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:500,easing:'ease-in-out'})}}
  var els=[].slice.call(document.querySelectorAll('.day .hd,.day .e')).reverse();
@@ -473,7 +476,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
 /* Thermal: animated heat-map gradient laid over the theme colour like a filter (WebGL).
    one look (Flow); the dots take their colour and size from the same map */
 var THSET=[["Vice City neon and police lights",["#f15596","#bc344e","#1c0a12","#2a2058","#646ee4"],"d"],["Setting sun over Leonida",["#e42499","#ff726b","#ffbe92","#7e36bc","#00133a"],"l"],["Vice City postcard blue",["#2f7fd0","#7cc0ec","#d6eff4","#5fd8cc","#10a7a0"],"l"],["Icy blue, pink, and cobalt",["#b5d1f9","#f8c0fe","#feaaff","#f78efd","#a872fc","#5253ff","#2437ff"],"l"],["Leonida Keys sunlit reef",["#dff2fb","#46b9d3","#018aa5","#00527d","#1e3a63"],"d"],["Grassrivers swamp sunset",["#ffcb60","#f2a048","#db7128","#9a4119","#5a240d"],"d"],["Violet to pink sunset 2",["#050a1a","#0f5a6a","#19d49a","#a6ff6a","#d8b4ff"],"d"],["Sphole pink",["#180c1a","#230d2b","#4e539e","#a7c8c2","#a89f6a","#9d3022","#d45946","#db5fa8"],"d"],["Sphole sky",["#7ab8d2","#9fc6bc","#a4c16a","#5c9a49","#a6d0a3","#94cd71","#b1cdd5","#c6d4df"],"l"],["Sphole navy",["#392121","#813025","#c15142","#ba76c3","#5d3db5","#170c14","#1d2040","#2d3b6c"],"d"],["Sphole olive",["#b18e73","#6e4444","#684270","#2f3169","#993723","#bf4226","#7f4b27","#3f3e20"],"d"],["Sphole rose",["#9fad8a","#bfcab0","#aaba63","#5c425e","#c44230","#924353","#976080","#b4a3a1"],"d"],["Heat glow",["#0d0a12","#241c5d","#3b36c8","#8f95f0","#b8401c","#ff6a1e","#ffc27a"],"d"],["Metallic neon",["#140d14","#231b57","#5b2396","#b0228a","#dc362e","#9fae2e","#eafcf2"],"d"],["Refracted glass",["#0a0918","#211c5d","#4f2fa9","#8b1fdd","#b34b66","#dd6828","#ffb050"],"d"],["Space tunnel",["#161540","#282f92","#563590","#5e6fd2","#8f6ca1","#96a0df","#eff0fa"],"d"],["Sphole red",["#0c0a0b","#25160f","#631d17","#b32e1f","#d3431b","#8c4644","#714241"],"d"],["Violet to pink sunset 2",["#050a1a","#19d49a","#a6ff6a","#ff1f1f"],"l",[0,0.3265,0.75,1]]];
-var TH={tex:'flow',tsel:'auto',rot:-1,ts:{rain:0.5,sphole:0.25,metal:0.5},sc:{blackhole:0.3,sphole:1,glow:0.65,metal:0.6,glass:1.5,tunnel:1},int:1,blend:'normal',speed:.05,soft:2.5,tone:'auto',pi:0,dots:false,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'smooth',sec:15,inv:false,
+var TH={tex:'flow',tsel:'auto',rot:-1,ts:{rain:0.5,sphole:0.25,metal:0.5},sc:{blackhole:0.3,sphole:1,glow:0.65,metal:0.6,glass:1.5,tunnel:1},int:1,blend:'normal',speed:.05,soft:2.5,tone:'auto',pi:0,dots:false,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'random',sec:15,inv:false,
  tx:{l:{c1:'b',c2:'w',b2:'difference',c3:'w',b3:'difference'},d:{c1:'w',c2:'w',b2:'difference',c3:'w',b3:'difference'}},
  pals:THSET.map(function(x){return {name:x[0],mode:0,c:x[1].slice(),g:x[2],q:x[3]}})};
 (function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot}})();
@@ -481,7 +484,7 @@ var TH={tex:'flow',tsel:'auto',rot:-1,ts:{rain:0.5,sphole:0.25,metal:0.5},sc:{bl
 function thGrp(p){if(p.g)return p.g;var i,s=0,n=0;for(i=0;i<=20;i++){var v=i/20,w=Math.exp(-Math.pow((v-.5)/.28,2)),c=thRamp(v,p.c,p.q);s+=w*(.299*c[0]+.587*c[1]+.114*c[2]);n+=w}return p.g=s/n>.56?'l':'d'}
 /* text colours for the palette on screen */
 function thTone(){var st=document.documentElement.style,t=TH.tx[thGrp(thPal())],H={w:'#fff',b:'#000'},on=thOn(),v={'--tx':H[t.c1],'--c2':H[t.c2],'--b2':t.b2,'--c3':H[t.c3],'--b3':t.b3};v['--veil']=t.c1==='w'?'rgba(0,0,0,.42)':'rgba(255,255,255,.5)';Object.keys(v).forEach(function(k){if(on)st.setProperty(k,v[k]);else st.removeProperty(k)})}
-var th={gl:null,u:{},raf:0,last:0,ph:0,fail:false,fw:72,fh:45,fv:null,n:0};
+var th={gl:null,u:{},raf:0,last:0,ph:0,ct:0,ci:-1,nx:-1,f:0,st:0,sn:0,mx:1,old:null,fail:false,fw:72,fh:45,fv:null,n:0};
 /* textures for the moving map: name, note, body and, for fine detail, a larger drawing scale (.4 when left out). Each body gives a value 0..1 for p (y 0..1, x 0..asp); K is the scale, T the time */
 var THTEX={
 flow:['Flow','','vec2 uv=p*K;vec2 w=vec2(fbm(uv+vec2(0.0,T*0.35)),fbm(uv+vec2(5.2,1.3)-vec2(T*0.3,0.0)));return smoothstep(0.22,0.78,fbm(uv+2.2*w+vec2(T*0.12,-T*0.08)));'],
@@ -526,13 +529,14 @@ var THMAIN=['void main(){float asp=R.x/R.y;vec2 p=gl_FragCoord.xy/Sz*vec2(asp,1.
 ' for(int i=1;i<8;i++){if(i>=N)break;col=mix(col,P[i],smoothstep(Q[i-1],Q[i],v));}',
 ' gl_FragColor=vec4(col,1.0);}'].join('\n');
 function thErr(m){th.err=m;var l=document.getElementById('thm');if(l)l.textContent='Thermal · lỗi: '+m}
-/* each texture is its own small program, built the first time it is used */
-function thUse(k){var gl=th.gl;if(!THTEX[k])TH.tex=k='flow';if(th.cur===k)return true;th.slow=0;th.iv=16;var o=th.pr[k];
- if(!o){var sh=function(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))thErr('shader '+k+' '+String(gl.getShaderInfoLog(x)||'').replace(/\s+/g,' ').slice(0,90));return x};
-  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,THHEAD+'\nfloat tex(vec2 p,float asp){'+THTEX[k][2]+'}\n'+THMAIN));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
-  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){if(!th.err)thErr('link '+k);return false}
-  o=th.pr[k]={p:pr,u:{}};['R','Sz','T','K','M','N','P[0]','Q[0]'].forEach(function(n){o.u[n]=gl.getUniformLocation(pr,n)})}
- gl.useProgram(o.p);th.u=o.u;th.cur=k;var rs=THTEX[k][3]||.4;if(rs!==th.rs){th.rs=rs;thSize()}return true}
+/* each texture is its own small program. The next one is built ahead of time, so a change does not stutter */
+function thBuild(k){var gl=th.gl,o=th.pr[k];if(o)return o;function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
+ o=th.pr[k]={p:gl.createProgram(),u:{},f:sh(gl.FRAGMENT_SHADER,THHEAD+'\nfloat tex(vec2 p,float asp){'+THTEX[k][2]+'}\n'+THMAIN)};
+ gl.attachShader(o.p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(o.p,o.f);gl.bindAttribLocation(o.p,0,'a');gl.linkProgram(o.p);return o}
+function thUse(k){var gl=th.gl;if(!THTEX[k])TH.tex=k='flow';if(th.cur===k)return true;var o=thBuild(k);if(o.bad)return false;
+ if(!o.ok){if(!gl.getProgramParameter(o.p,gl.LINK_STATUS)){o.bad=1;thErr('shader '+k+' '+String(gl.getShaderInfoLog(o.f)||'').replace(/\s+/g,' ').slice(0,90));return false}
+  o.ok=1;['R','Sz','T','K','M','N','P[0]','Q[0]'].forEach(function(n){o.u[n]=gl.getUniformLocation(o.p,n)})}
+ gl.useProgram(o.p);th.u=o.u;th.cur=k;return true}
 function thInit(){if(th.gl)return true;var cv=document.getElementById('thfx');if(!cv){thErr('thiếu canvas');return false}if(th.fail)return false;
  var gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');if(!gl){th.fail=true;thErr('không có WebGL');return false}
  cv.addEventListener('webglcontextlost',function(ev){ev.preventDefault();thErr('WebGL bị ngắt')});
@@ -544,9 +548,18 @@ function thInit(){if(th.gl)return true;var cv=document.getElementById('thfx');if
 function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot})}
 /* a texture that came with its own colours starts on them */
 function txPal(){var n=THTEX[TH.tex][4],i;if(n)for(i=0;i<TH.pals.length;i++)if(TH.pals[i].name===n){thJump(i);thTone();return}}
-function txNext(){var k=Object.keys(THTEX);TH.rot=(TH.rot+1)%k.length;TH.tex=k[TH.rot];txPal()}
-function txPick(k){TH.tsel=k;if(k==='auto')txNext();else if(k!=='off'){TH.tex=k;txPal()}thSave();S.txm=false;render(true);if(th.gl&&mapOn())thDraw(true);if(th.onpi)th.onpi()}
-if(!THTEX[TH.tsel]&&TH.tsel!=='off')TH.tsel='auto';if(TH.tsel==='auto')txNext();else if(TH.tsel!=='off'){TH.tex=TH.tsel;txPal()}thSave();
+/* shuffled rounds: everything shows once before anything repeats, and a new round keeps at least half a round between two showings. The round is remembered between visits */
+var BAG={};try{BAG=JSON.parse(localStorage.getItem('dl_bag'))||{}}catch(e){}['c','t'].forEach(function(k){if(BAG[k]&&BAG[k].i>0)BAG[k].i--});
+function bag(k,n){var b=BAG[k],i,x,ok,o,left,old;if(!b||b.n!==n||!b.o)b=BAG[k]={n:n,o:[],i:0};
+ if(b.i>=b.o.length){old=b.o;o=[];left=[];for(i=0;i<n;i++)left.push(i);
+  for(i=0;i<n;i++){ok=left.filter(function(v){var p=old.indexOf(v);return p<0||n-p+i>Math.floor(n/2)});x=ok[Math.floor(Math.random()*ok.length)];o.push(x);left.splice(left.indexOf(x),1)}
+  b.o=o;b.i=0}
+ x=b.o[b.i++];try{localStorage.setItem('dl_bag',JSON.stringify(BAG))}catch(e){}return x}
+function txDraw(){var k=Object.keys(THTEX);return k[bag('t',k.length)]}
+function thStill(){th.old=null;th.mx=1;th.cb=false;th.f=0;th.ct=0;th.st=0;th.sn=0;th.slow=0;th.iv=16}
+function txNext(){thStill();TH.tex=th.tn||txDraw();th.tn=txDraw()}
+function txPick(k){TH.tsel=k;if(k==='auto')txNext();else if(k!=='off'){thStill();TH.tex=k;txPal()}thSave();S.txm=false;render(true);if(th.gl&&mapOn())thDraw(true);if(th.onpi)th.onpi()}
+if(!THTEX[TH.tsel]&&TH.tsel!=='off')TH.tsel='auto';thJump(thPick());if(TH.tsel==='auto')txNext();else if(TH.tsel!=='off'){TH.tex=TH.tsel;txPal()}thSave();
 function txMenu(){function b(k,n){return '<button data-txp="'+k+'" class="'+(TH.tsel===k?'on':'')+'">'+n+'</button>'}
  return '<div class="n-txw"><button id="txb" aria-expanded="'+!!S.txm+'">'+(TH.tsel==='auto'?'Auto':TH.tsel==='off'?'Map off':THTEX[TH.tsel][0])+'</button>'+(S.txm?'<div class="txl">'+b('off','Off')+b('auto','Auto')+Object.keys(THTEX).map(function(k){return b(k,THTEX[k][0])}).join('')+'</div>':'')+'</div>'}
 document.addEventListener('click',function(e){var p=e.target.closest('[data-txp]');if(p){txPick(p.dataset.txp);return}
@@ -563,30 +576,39 @@ function thSize(){var cv=document.getElementById('thfx');if(!cv||!th.gl)return;v
  th.fv=new Uint8Array(th.fw*th.fh*4);th.fs=null;th.n=0}
 function thRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 function thPal(){return TH.pals[TH.pi]||TH.pals[0]}
-th.ct=0;th.ci=0;th.nx=1;th.f=0;
 function thHex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(1,v))*255).toString(16)).slice(-2)}).join('')}
-function thPick(){var n=TH.pals.length;if(n<2)return th.ci;if(TH.cyc==='random'){var k;do{k=Math.floor(Math.random()*n)}while(k===th.ci);return k}return (th.ci+1)%n}
-function thJump(i){if(i>=TH.pals.length)i=0;TH.pi=i;th.shown=-1;th.ci=i;th.ct=0;th.f=0;th.nx=thPick()}
+function thPick(){var n=TH.pals.length;if(n<2)return th.ci;if(TH.cyc==='random'){var k=bag('c',n);return k===th.ci?bag('c',n):k}return (th.ci+1)%n}
+function thJump(i){if(i>=TH.pals.length)i=0;TH.pi=i;th.shown=-1;th.ci=i;th.ct=0;th.f=0;th.cb=false;if(TH.cyc!=='random'||th.nx<0||th.nx===i||th.nx>=TH.pals.length)th.nx=thPick()}
 /* the colours on screen now: the chosen palette, or a blend towards the next one while cycling */
 function thCur(){if(!S.thermal){var g=THGREY[S.th]||THGREY.grey;return {c:g,q:thQ(g)}}var r=thCur0();if(!TH.inv)return r;return {c:r.c.slice().reverse(),q:r.q.map(function(x){return 1-x}).reverse()}}
 function thCur0(){if(th.ci>=TH.pals.length)th.ci=0;if(th.nx>=TH.pals.length)th.nx=thPick();var a=TH.pals[th.ci]||TH.pals[0];if(TH.cyc==='off'||TH.pals.length<2){a=TH.pals[TH.pi]||TH.pals[0];return {c:a.c,q:thQ(a.c,a.q)}}
  if(th.f<=0)return {c:a.c,q:thQ(a.c,a.q)};var b=TH.pals[th.nx]||a,i,r=[],qq=[];for(i=0;i<8;i++){var x=thRamp(i/7,a.c,a.q),y=thRamp(i/7,b.c,b.q);r.push(thHex([x[0]+(y[0]-x[0])*th.f,x[1]+(y[1]-x[1])*th.f,x[2]+(y[2]-x[2])*th.f]));qq.push(i/7)}return {c:r,q:qq}}
 th.shown=-1;
-function thTick(dt){if(TH.cyc==='off'||TH.pals.length<2){th.f=0;return}th.ct+=dt;var L=Math.max(5,TH.sec);
+/* Auto: a new shape every TH.sec seconds, melting into the next; every third change brings the next colours along.
+   A shape picked by hand stays, and only the colours move on, every TH.sec seconds */
+function thTick(dt){var L=Math.max(5,TH.sec),one=TH.cyc==='off'||TH.pals.length<2;
+ if(TH.tsel==='auto'){th.st+=dt;if(!th.old&&th.st>1&&th.gl)thBuild(th.tn);
+  if(th.st>=L){th.st=0;th.old=TH.tex;TH.tex=th.tn;th.tn=txDraw();th.mx=0;th.sn++;th.cb=!one&&th.sn%3===0;if(th.onpi)th.onpi()}
+  if(!th.old)return;var m=Math.min(1,th.st/2.5);th.mx=m*m*(3-2*m);if(th.cb){th.f=th.mx;thShow()}
+  if(m>=1){th.old=null;th.slow=0;th.iv=16;if(th.cb){th.cb=false;th.ci=th.nx;th.nx=thPick();th.f=0}}return}
+ if(one){th.f=0;return}th.ct+=dt;
  if(th.ct>=L){th.ct-=L;th.ci=th.nx;th.nx=thPick();if(th.ci>=TH.pals.length)th.ci=0}
- var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);var sh=f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;thTone();if(th.onpi)th.onpi()}}
-function thDraw(force){var gl=th.gl;if(!gl)return;thUse(TH.tex);var cv=gl.canvas,p=thPal(),cu=thCur(),c=cu.c.slice(0,8),q=cu.q.slice(0,8),f=[],i;
- for(i=0;i<8;i++)f=f.concat(thRgb(c[Math.min(i,c.length-1)]));
- gl.uniform2f(th.u.R,cv.width,cv.height);gl.uniform2f(th.u.Sz,cv.width,cv.height);gl.uniform1f(th.u.T,th.ph);gl.uniform1f(th.u.K,1.6/Math.max(.2,TH.soft)/(TH.sc[TH.tex]||1));gl.uniform1f(th.u.M,0);
- while(q.length<8)q.push(1);gl.uniform1fv(th.u['Q[0]'],new Float32Array(q));gl.uniform1i(th.u.N,Math.max(2,c.length));gl.uniform3fv(th.u['P[0]'],new Float32Array(f));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ var f=Math.max(0,Math.min(1,(th.ct/L-.35)/.65));th.f=f*f*(3-2*f);thShow()}
+function thShow(){var sh=th.f>=.5?th.nx:th.ci;if(sh>=TH.pals.length)sh=0;if(TH.pi!==sh){TH.pi=sh;thTone();if(th.onpi)th.onpi()}}
+function thDraw(force){var gl=th.gl;if(!gl)return;var cv=gl.canvas,cu=thCur(),c=cu.c.slice(0,8),q=cu.q.slice(0,8),f=[],i,fade=th.old&&th.mx<1,rs=function(k){return (THTEX[k]||THTEX.flow)[3]||.4},need=fade?Math.max(rs(th.old),rs(TH.tex)):rs(TH.tex);
+ if(need!==th.rs){th.rs=need;thSize()}for(i=0;i<8;i++)f=f.concat(thRgb(c[Math.min(i,c.length-1)]));while(q.length<8)q.push(1);
+ function one(k,w,h,m){if(!thUse(k)&&!thUse('flow'))return;var u=th.u;gl.uniform2f(u.R,cv.width,cv.height);gl.uniform2f(u.Sz,w,h);gl.uniform1f(u.T,th.ph);gl.uniform1f(u.K,1.6/Math.max(.2,TH.soft)/(TH.sc[k]||1));gl.uniform1f(u.M,m);
+  gl.uniform1fv(u['Q[0]'],new Float32Array(q));gl.uniform1i(u.N,Math.max(2,c.length));gl.uniform3fv(u['P[0]'],new Float32Array(f));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ function pass(w,h,m){gl.viewport(0,0,w,h);if(!fade){one(TH.tex,w,h,m);return}one(th.old,w,h,m);gl.enable(gl.BLEND);gl.blendColor(0,0,0,th.mx);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);one(TH.tex,w,h,m);gl.disable(gl.BLEND)}
+ pass(cv.width,cv.height,0);
  /* every third frame (or on a change) the map is drawn once more into a tiny texture and read back for the dots */
- if(TH.dots&&S.thermal&&th.fv&&(force||th.n++%3===0)){gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);gl.viewport(0,0,th.fw,th.fh);gl.uniform2f(th.u.Sz,th.fw,th.fh);gl.uniform1f(th.u.M,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  gl.readPixels(0,0,th.fw,th.fh,gl.RGBA,gl.UNSIGNED_BYTE,th.fv);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(th.u.M,0);gl.uniform2f(th.u.Sz,cv.width,cv.height);thBlur()}
+ if(TH.dots&&S.thermal&&th.fv&&(force||th.n++%3===0)){gl.bindFramebuffer(gl.FRAMEBUFFER,th.fb);pass(th.fw,th.fh,1);
+  gl.readPixels(0,0,th.fw,th.fh,gl.RGBA,gl.UNSIGNED_BYTE,th.fv);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);thBlur()}
  if(TH.dots&&S.thermal&&th.fb2&&th.fs){var a=th.fs,b=th.fb2,j,e=force?1:.085;for(j=0;j<a.length;j++)a[j]+=(b[j]-a[j])*e}}
 function thBlur(){var w=th.fw,hh=th.fh,v=th.fv,x,y,i,j,s,n,o=th.fb2&&th.fb2.length===w*hh?th.fb2:(th.fb2=new Float32Array(w*hh));for(y=0;y<hh;y++)for(x=0;x<w;x++){s=n=0;for(j=Math.max(0,y-1);j<=Math.min(hh-1,y+1);j++)for(i=Math.max(0,x-1);i<=Math.min(w-1,x+1);i++){s+=v[(j*w+i)*4];n++}o[y*w+x]=s/n}if(!th.fs)th.fs=o.slice()}
 /* even pace: every screen frame; if this graphics card cannot keep up, every second one */
 function thLoop(now){th.raf=0;var iv=now-(th.pv||now);th.pv=now;if(iv>0&&iv<200){th.iv=(th.iv||16)*.97+iv*.03;if(th.iv>27)th.slow=1}if(!mapOn()||!th.gl)return;
- if(!th.last||now-th.last>=(th.slow?30:12)){thTick(th.last?Math.min(.2,(now-th.last)/1000):0);th.ph+=(th.last?Math.min(.1,(now-th.last)/1000):0)*TH.speed*(TH.ts[TH.tex]||1);th.last=now;thDraw()}
+ if(!th.last||now-th.last>=(th.slow?30:12)){thTick(th.last?Math.min(.2,(now-th.last)/1000):0);th.ph+=(th.last?Math.min(.1,(now-th.last)/1000):0)*TH.speed*(th.old?(TH.ts[th.old]||1)*(1-th.mx)+(TH.ts[TH.tex]||1)*th.mx:TH.ts[TH.tex]||1);th.last=now;thDraw()}
  th.raf=requestAnimationFrame(thLoop)}
 /* the map moves with Thermal on or off; Thermal only adds the colours, without it the map takes the greys of the theme */
 function mapOn(){return moving()&&TH.tsel!=='off'}
