@@ -24,7 +24,7 @@
   P.innerHTML='<button class="hd" data-t>Textures '+(open?'−':'+')+'</button>'+(!open?'':'<div class="bd"><div class="fr"><div class="tx9">'+Object.keys(THTEX).map(function(x){return '<button data-tex="'+x+'" class="'+(k===x?'on':'')+'" title="'+esc(THTEX[x][1])+'"><i style="background-image:url('+(IMG[x]||'')+')"></i>'+THTEX[x][0]+'</button>'}).join('')+'</div></div>'+
   '<div class="fr"><div class="gh"><span>'+THTEX[k][0]+'</span></div>'+Object.keys(TOOL).map(function(t){var d=TOOL[t];return rng('data-tool="'+t+'"',d[0],d[1],d[2],d[3],d[5](k),d[4])}).join('')+
   '<div class="row"><button class="ic'+(TH.rv[k]?' on':'')+'" data-rv>⇄ Reverse</button><button class="ic" data-r1>↺ This texture</button></div></div>'+
-  '<div class="fr"><div class="gh"><span>All textures</span></div>'+sl('gr','Grain',0,2,.05)+'</div><div class="row"><button class="ic" data-copy>⧉ Copy JSON</button><button class="ic" data-reset>↺ All</button></div>'+(json?'<textarea readonly rows="6">'+esc(JSON.stringify(TH,null,1))+'</textarea>':'')+
+  '<div class="row"><button class="ic" data-copy>⧉ Copy JSON</button><button class="ic" data-reset>↺ All</button></div>'+(json?'<textarea readonly rows="6">'+esc(JSON.stringify(TH,null,1))+'</textarea>':'')+
   group('l','☀ Light')+group('d','☾ Dark')+
   '<div class="fr"><div class="row"><button class="ic" data-prev>‹</button><span>'+(TH.pi+1)+' / '+TH.pals.length+'</span><button class="ic" data-next>›</button></div>'+
   '<div class="bar" id="thbar" style="background:'+bg(p)+'">'+qs(p).map(function(x,i){return '<i class="hn'+(i===sel?' on':'')+'" data-h="'+i+'" style="left:'+x*100+'%;background:'+esc(p.c[i])+'"></i>'}).join('')+'</div>'+

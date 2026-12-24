@@ -40,14 +40,14 @@ TITLE=r"<title>.*?</title>"
 w=base('true',ver+' demo');w=sub(w,TITLE,'<title>Dear Diary demo Thermal</title>')
 w=rep(w,'</style></head><body>',(D/'panel.css').read_text('utf8')+'</style></head><body>\n<div class="demo">demo · sample data</div>')
 # the panel's settings are kept in this browser
-w=rep(w,"(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot}})();","""TH.v=10;var THDEF=JSON.stringify(TH);
+w=rep(w,"(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot;if(c.gr>=0)TH.gr=c.gr}})();","""TH.v=10;var THDEF=JSON.stringify(TH);
 (function(){var c=null,o=JSON.parse(THDEF);try{c=JSON.parse(localStorage.getItem('dl_thcfg'))}catch(e){}if(!c||!c.pals||!c.pals.length)return;
  /* settings saved before v1.20: keep them, add what is new */
  if(!(c.v>=8)){c.ts=c.ts||{};c.ts.glass=(c.ts.glass||1)*2;if(c.sc&&c.sc.glow===.65)c.sc.glow=.55;c.dots=true;c.v=8;o.pals.forEach(function(p){if(!c.pals.some(function(x){return x.name===p.name}))c.pals.push(p)})}
  if(!(c.v>=9)){if(c.sc)c.sc.glow=1;c.v=9}
  if(!(c.v>=10)){if(c.ps)delete c.ps.flare;c.pals=c.pals.filter(function(p){return !/^(Prism light|Film flare|Vice City postcard blue 2)$/.test(p.name)});o.pals.forEach(function(p){if(!c.pals.some(function(x){return x.name===p.name}))c.pals.push(p)});c.v=10}
  Object.keys(c).forEach(function(k){TH[k]=c[k]});['ts','sc','ps','rt','rv'].forEach(function(k){TH[k]=TH[k]||{}})})();""")
-w=rep(w,"function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot})}","function thSave(){try{localStorage.setItem('dl_thcfg',JSON.stringify(TH))}catch(e){}}")
+w=rep(w,"function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot,gr:TH.gr})}","function thSave(){try{localStorage.setItem('dl_thcfg',JSON.stringify(TH))}catch(e){}}")
 w=rep(w,'/* glowing dot grid:',(D/'panel.js').read_text('utf8').replace('/*THUMBS*/{}',json.dumps(thumbs()))+'/* glowing dot grid:')
 (out/'web.html').write_text(w,'utf8')
 m=base('false',ver+' (m) demo');m=rep(m,'</style></head>','html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style></head>')
