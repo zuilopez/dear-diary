@@ -52,7 +52,7 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Panel chỉnh chỉ có ở demo. Luiz chỉnh ở demo rồi gửi JSON, Claude đưa vào `TH` / `THSET`.
 
 ## v1.19
-- Auto: mỗi 15 giây (`TH.sec`) đổi sang shape khác, hoà dần 2,5 giây; cứ 3 shape thì đổi màu một lần. Chọn cố định một shape thì chỉ màu đổi, mỗi 15 giây.
+- Auto (từ v1.21, Luiz chốt): texture đổi mỗi 30 giây (`TH.tsec`), màu đổi mỗi 15 giây (`TH.sec`), hai nhịp riêng, hoà dần 2,5 giây. Chọn cố định một shape thì chỉ màu đổi, mỗi 15 giây.
 - Shape và màu đều random theo VÒNG (`bag()`): đi hết một vòng mới lặp, hai lần gặp lại cách nhau ít nhất nửa vòng. Vòng nhớ ở `dl_bag`.
 
 ## v1.20 (lên app 24/12/2026)

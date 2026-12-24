@@ -29,7 +29,7 @@
   '<div class="fr"><div class="row"><button class="ic" data-prev>‹</button><span>'+(TH.pi+1)+' / '+TH.pals.length+'</span><button class="ic" data-next>›</button></div>'+
   '<div class="bar" id="thbar" style="background:'+bg(p)+'">'+qs(p).map(function(x,i){return '<i class="hn'+(i===sel?' on':'')+'" data-h="'+i+'" style="left:'+x*100+'%;background:'+esc(p.c[i])+'"></i>'}).join('')+'</div>'+
   '<div class="row"><input type="color" data-sc value="'+esc(p.c[Math.min(sel,p.c.length-1)])+'"><button class="ic" data-rm title="remove colour stop (click the bar to add one, drag to move)">−</button><button class="ic" data-clone title="new palette">+</button><button class="ic" data-del title="delete palette">✕</button><button class="ic'+(TH.inv?' on':'')+'" data-inv title="reverse colours">⇄</button></div></div>'+
-  '<div class="fr"><label>Auto<select data-k="cyc">'+opts([['off','off'],['smooth','smooth'],['random','random']],TH.cyc)+'</select></label>'+sl('sec','Every (s)',15,60,1)+'<div class="row"><button class="ic" data-now title="next now">▶</button></div></div>'+
+  '<div class="fr"><label>Auto<select data-k="cyc">'+opts([['off','off'],['smooth','smooth'],['random','random']],TH.cyc)+'</select></label>'+sl('tsec','Texture (s)',15,60,1)+sl('sec','Colour (s)',15,60,1)+'<div class="row"><button class="ic" data-now title="next now">▶</button></div></div>'+
   '<div class="fr">'+sl('int','Intensity',0,1,.01)+sl('soft','Soft (all)',.4,2.5,.05)+'<label>Blend<select data-k="blend">'+opts(['normal','overlay','soft-light','multiply','screen','color','hue'].map(function(m){return [m,m]}),TH.blend)+'</select></label></div>'+
   '<div class="fr"><label class="ck"><input type="checkbox" data-dots'+(TH.dots?' checked':'')+'> dots</label>'+sl('dshift','Hue',-.5,.5,.02)+sl('dsize','Size',0,1.2,.05)+sl('dalpha','Opacity',.5,6,.1)+'</div></div>');
   o1=P.querySelector('.bd');if(o1)o1.scrollTop=t1;o2=P.querySelector('.tx9');if(o2)o2.scrollTop=t2}
@@ -48,7 +48,7 @@
   var t=e.target.closest('button');if(!t)return;var d=t.dataset,p=pal(),n=TH.pals.length,k=TH.tex,q;function has(x){return d[x]!==undefined}
   if(has('t')){open=!open;ui();return}
   if(d.tex){txPick(d.tex);ui();return}
-  if(has('now')){if(TH.cyc==='off')TH.cyc='smooth';th.ct=TH.sec*.35;th.st=TH.sec;return}
+  if(has('now')){if(TH.cyc==='off')TH.cyc='smooth';th.ct=TH.tsel==='auto'?TH.sec:TH.sec*.35;th.st=TH.tsec;return}
   if(has('copy')){json=true;ui();var a=P.querySelector('textarea');a.focus();a.select();try{navigator.clipboard.writeText(a.value).catch(function(){})}catch(x){}return}
   if(d.tc){TH.tx[d.tc[0]]['c'+d.tc[1]]=d.tc[2];show(d.tc[0])}
   else if(has('rv')){hold();if(TH.rv[k])delete TH.rv[k];else TH.rv[k]=1}
