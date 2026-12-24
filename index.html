@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pc .top .ln{grid-column:6;grid-row:1;justify-self:end}
 .pc .vm{display:flex;flex-direction:column;align-items:flex-start}
 .pc .vm button+button::before{content:none}
-.pc .inw{margin:90px 0 76px}
+.pc .inw{margin:-4px 0 76px}
 .pc .inb{grid-column:3 / -1}
 .pc .fld textarea,.pc .ent{font-size:48px}
 .pc .dv{display:none}
@@ -140,7 +140,9 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 .pc .n-light{grid-area:6/5}.pc .n-grey{grid-area:7/5}.pc .n-dark{grid-area:9/5}
 .pc .top .n-d1{grid-area:10/8;justify-self:end}.pc .top .n-d2{grid-area:9/9;justify-self:start}
 .pc .top .n-ln{grid-area:10/9;justify-self:end}
-.pc .srch{grid-column:1;grid-row:1;align-self:start;position:relative;top:-84px;margin:0}
+/* search sits in the top right corner; the input and the log start right at the top */
+.pc .srch{position:absolute;z-index:2;top:18px;right:22px;width:calc((100% - 44px)/9);min-width:150px;margin:0}
+.pc .fld textarea{padding-top:0}
 .pc .srch input{font-size:12px}
 .pc .inb{grid-column:1 / -1;grid-row:1;text-align:center}
 .pc .fld textarea,.pc .ent{font-size:32px}
@@ -203,7 +205,7 @@ button:hover>.nt,button:focus-visible>.nt{opacity:1}
 /* web with a mouse: search shows on Ctrl F or hover; while writing the menu shows on hover */
 @media (hover:hover) and (pointer:fine){
  .pc .srch{opacity:0}.B.pc.zen :is(.top,.srch){pointer-events:auto}
- .pc .srch::before{content:"";position:absolute;inset:-24px -40px -24px -22px}.pc .srch input{position:relative}
+ .pc .srch::before{content:"";position:absolute;inset:-18px -22px -24px -40px}.pc .srch input{position:relative}
  .B.pc .srch:hover,.B.pc .srch:focus-within,.B.pc .srch:has(input:not(:placeholder-shown)),.B.pc.zen:has(.top:hover) .top,.B.pc.zen:has(.top :focus-visible) .top{opacity:1}
 }
 /* phone menu: Log and Graph, then the three themes, then name, version and sync */
@@ -287,7 +289,7 @@ function zenOn(){if(S.zen||S.view!=='log')return;S.zen=true;window.scrollTo(0,0)
 /* web with Log off: the typing line sits at the middle of the screen; search stays at the top */
 function place(){var a=document.getElementById('app'),w=a.querySelector('.inw');if(!w)return;var s=w.querySelector('.srch'),q=w.querySelector('#q'),ib=w.querySelector('.inb');w.style.marginTop='';s.style.marginTop='';ib.style.marginTop='';if(!a.classList.contains('loff'))return;
  var c=getComputedStyle(q),mid=q.getBoundingClientRect().top+window.scrollY+parseFloat(c.paddingTop)+parseFloat(c.lineHeight)/2;
- if(a.classList.contains('pc')){var b=parseFloat(getComputedStyle(w).marginTop),m=Math.max(0,b+window.innerHeight/2-mid);w.style.marginTop=m+'px';s.style.marginTop=(b-m)+'px'}
+ if(a.classList.contains('pc')){var b=parseFloat(getComputedStyle(w).marginTop),m=Math.max(0,b+window.innerHeight/2-mid);w.style.marginTop=m+'px'}
  else ib.style.marginTop=Math.max(0,window.innerHeight/2-mid)+'px'}
 var DOW=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 function p2(n){return (n<10?'0':'')+n}
@@ -396,7 +398,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.21</div>'+(wide.matches?mi('n-log',S.view==='log','data-vw="log"','Logging'):'')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+(wide.matches?mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off')):'')+mi('n-dy',S.diary&&(wide.matches||S.view==='log'),'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.22</div>'+(wide.matches?mi('n-log',S.view==='log','data-vw="log"','Logging'):'')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+(wide.matches?mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off')):'')+mi('n-dy',S.diary&&(wide.matches||S.view==='log'),'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'">'+(wide.matches?'<span class="k">'+(MAC?'⌘':'ctrl')+' F</span>':'')+'</div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph.replace('\n','&#10;')+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
