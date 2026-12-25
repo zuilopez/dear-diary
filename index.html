@@ -259,6 +259,9 @@ html[data-thermal] .tb :is(.n-txw,.n-sl){visibility:hidden}
 html[data-snow] #snfx{display:block}
 html[data-snow] .B .fld textarea{padding-bottom:36px}html[data-snow] .B .fld{border-color:transparent}
 .pc .top .n-sn{grid-area:6/9;justify-self:end;white-space:nowrap}.pc .n-snj{grid-area:7/9;justify-self:end}.pc .n-sns{grid-area:8/9;justify-self:end}
+/* asleep: the input is hidden, on a phone with Log off the menu too. drift = snow behind a menu with white text, which then needs a dark ground */
+#app :is(.inb,.cl){transition:opacity .8s}html[data-idle] #app :is(.inb,.cl){opacity:0}html[data-idle] #app.loff:not(.pc) .top{opacity:0}
+html[data-drift][data-map] .top:not(.tb)::after{background:rgba(16,18,23,.9)}html[data-drift][data-map]:not([data-thermal]) .top{--mut:#a4abb4;--lt:#8d949d}
 /* snow on: a white veil over the ground. Plain themes get a whiter ground, a moving map gets the veil on top */
 html[data-snow]:not([data-map]){--bg:#dce4ed;--lt:#8d97a3;--ln:#c4ccd6}
 html[data-snow][data-theme=light]:not([data-map]){--bg:#e8eff7;--lt:#9aa5b2;--ln:#d3dbe5}
@@ -786,7 +789,7 @@ function thDotInfo(){if(!thOn()||!TH.dots||!th.fv||!th.gl)return null;var cu=thC
 /* sn.j = how fast the flakes sway: 0 as it was, -1 six times slower, 1 six times faster. sn.s = falling speed */
 /* snow, after the holiday snow in Claude: small slow flakes that fade towards the bottom and a bank that grows on the input line.
    The pointer rolls the bank up into a snowball, which drops when the pointer stops or leaves. sn.h = height of the bank every 4px */
-var sn={raf:0,last:0,W:0,H:0,f:[],h:[],pw:[],bl:[],ball:null,box:null,mx:null,my:0,t:0,ph:[Math.random()*9,Math.random()*9,Math.random()*9],j:0,s:1},SNMAX=30;
+var sn={raf:0,last:0,W:0,H:0,f:[],h:[],pw:[],bl:[],ball:null,box:null,mx:null,my:0,t:0,ph:[Math.random()*9,Math.random()*9,Math.random()*9],j:0,s:1,idle:false,fl:0,a:1},SNMAX=30;
 (function(){var c=ld('dl_snw',null);if(c){sn.j=+c.j||0;sn.s=c.s>=.2?+c.s:1}})();
 function snowSize(){var c=document.getElementById('snfx'),d=Math.min(2,window.devicePixelRatio||1),W=window.innerWidth,H=window.innerHeight,n,i;c.width=Math.round(W*d);c.height=Math.round(H*d);c.style.width=c.width/d+'px';c.style.height=c.height/d+'px';sn.d=d;c.getContext('2d').setTransform(d,0,0,d,0,0);sn.W=W;sn.H=H;
  n=Math.min(190,Math.round(W*H/6300));while(sn.f.length<n)sn.f.push(snowFlake(Math.random()*H));sn.f.length=n;
@@ -800,16 +803,22 @@ function snowDot(pale){var k=pale?'dotP':'dotW';if(sn[k])return sn[k];var t=docu
 /* the outline of the bank: uneven like real snow, rounded off at both ends */
 function snowTop(i,n){var x=i*4,e=Math.min(i,n-1-i)*4/20,q=sn.ph;return sn.h[i]*(.84+.07*Math.sin(x*.021+q[0])+.05*Math.sin(x*.047+q[1])+.04*Math.sin(x*.09+q[2]))*(e<1?Math.sqrt(e*(2-e)):1)}
 function snowPuff(x,y,b,vx,vy,r){if(sn.pw.length<160)sn.pw.push({x:x,y:y,b:b,vx:vx,vy:vy,r:r,l:.6+Math.random()*.6})}
-function snowBall(c,b,pale){var g=c.createRadialGradient(b.x-b.r*.35,b.y-b.r*.4,b.r*.1,b.x,b.y,b.r);g.addColorStop(0,'#fff');g.addColorStop(.6,pale?'#f4f8fc':'#f1f4f8');g.addColorStop(1,pale?'#b9c8da':'#c3cedb');
- c.fillStyle=g;c.beginPath();for(var i=0;i<=40;i++){var a=i/40*6.28319,r=b.r*(1+.018*Math.sin(a*3+b.q)+.012*Math.sin(a*5-b.q));c.lineTo(b.x+Math.cos(a+b.t)*r,b.y+Math.sin(a+b.t)*r)}c.closePath();c.fill();
- if(b.r>5){c.strokeStyle='rgba(125,150,182,.38)';c.lineWidth=Math.max(.8,b.r*.07);c.lineCap='round';[[.72,.2,1.5],[.45,2.4,1.9],[.7,3.6,1.2]].forEach(function(k){c.beginPath();c.arc(b.x,b.y,b.r*k[0],b.t+k[1],b.t+k[1]+k[2]);c.stroke()})}}
+function snowBall(c,b,pale){var g=c.createRadialGradient(b.x-b.r*.3,b.y-b.r*.35,b.r*.2,b.x,b.y,b.r);g.addColorStop(0,'#fff');g.addColorStop(.7,'#fbfdff');g.addColorStop(1,pale?'#cfdbe9':'#dde5ee');
+ c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,b.r,0,6.28319);c.fill();if(pale){c.strokeStyle='rgba(120,148,184,.45)';c.lineWidth=1;c.stroke()}}
+/* asleep: the snow piles up from the bottom of the page; it sinks away when the input comes back. It stays low while the log is open, so the log can be read */
+function snowFloor(c,dt,pale){var W=sn.W,H=sn.H,mx=S.diary||S.view!=='log'?36:H*.5,x,y,nx,ny,g,q=sn.ph,a,r=document.documentElement,dk;
+ if(sn.idle&&sn.fl<mx)sn.fl+=Math.max(.15,4.6*(1-sn.fl/mx))*dt;else if(!sn.idle||sn.fl>mx+1)sn.fl=Math.max(0,sn.fl-(sn.fl*2.2+14)*dt);
+ dk=sn.fl>6&&(thOn()?TH.tx[thGrp(thPal())].c1==='w':S.th==='dark');if(!!r.dataset.drift!==dk){if(dk)r.dataset.drift=1;else delete r.dataset.drift}
+ if(sn.fl<.5)return;a=Math.min(16,sn.fl*.3);function top(x){return H-sn.fl-a*(.55*Math.sin(x*.0047+q[0])+.3*Math.sin(x*.0113+q[1])+.15*Math.sin(x*.027+q[2]))}
+ c.beginPath();c.moveTo(-20,H+4);x=-20;y=top(x);c.lineTo(x,y);for(nx=-4;nx<=W+20;nx+=16){ny=top(nx);c.quadraticCurveTo(x,y,(x+nx)/2,(y+ny)/2);x=nx;y=ny}c.lineTo(W+24,y);c.lineTo(W+24,H+4);c.closePath();
+ g=c.createLinearGradient(0,H-sn.fl-a,0,H);g.addColorStop(0,'#fff');g.addColorStop(1,pale?'#dfe8f2':'#e3eaf2');c.fillStyle=g;c.fill();if(pale){c.strokeStyle='rgba(120,148,184,.45)';c.lineWidth=1;c.stroke()}}
 function snowDrop(){var b=sn.ball;sn.ball=null;if(!b||b.r<2.5)return;b.vx=Math.max(-150,Math.min(150,b.vx));b.vy=-40;sn.bl.push(b);if(sn.bl.length>8)sn.bl.shift()}
-function snowDraw(dt){var c=document.getElementById('snfx').getContext('2d'),W=sn.W,H=sn.H,pale=snowPale(),dot=snowDot(pale),big=pale?1.75:1.35,i,f,n,b,q=document.querySelector('#app .fld'),r,g,h=sn.h,x,y,nx,ny,o,sway=.7*Math.pow(6,sn.j);
+function snowDraw(dt){var c=document.getElementById('snfx').getContext('2d'),W=sn.W,H=sn.H,pale=snowPale(),dot=snowDot(pale),big=pale?1.75:1.35,i,f,n,b,q=document.querySelector('#app .fld'),r,g,h=sn.h,x,y,nx,ny,o,fk=Math.min(1,sn.fl/60),end=H*(.96+.06*fk),fw=H*.34*(1-fk)+30,sway=.7*Math.pow(6,sn.j);
  sn.t+=dt;c.clearRect(0,0,W,H);
- for(i=0;i<sn.f.length;i++){f=sn.f[i];f.y+=f.v*sn.s*dt;f.p+=dt*sway;if(f.y>H*.96)f=sn.f[i]=snowFlake(-6);
-  c.globalAlpha=f.a*Math.max(0,Math.min(1,f.y/70))*Math.max(0,Math.min(1,(H*.96-f.y)/(H*.34)));r=f.r*big;c.drawImage(dot,f.x+Math.sin(f.p)*f.s-r,f.y-r,r*2,r*2)}
- c.globalAlpha=1;sn.box=null;
- if(q){b=q.getBoundingClientRect();n=Math.max(12,Math.ceil((b.width+6)/4)+1);while(h.length<n)h.push(h.length?h[h.length-1]:0);h.length=n;sn.box={x:b.left-3,y:b.bottom,n:n};
+ for(i=0;i<sn.f.length;i++){f=sn.f[i];f.y+=f.v*sn.s*dt;f.p+=dt*sway;if(f.y>end)f=sn.f[i]=snowFlake(-6);
+  c.globalAlpha=f.a*Math.max(0,Math.min(1,f.y/70))*Math.max(0,Math.min(1,(end-f.y)/fw));r=f.r*big;c.drawImage(dot,f.x+Math.sin(f.p)*f.s-r,f.y-r,r*2,r*2)}
+ c.globalAlpha=1;sn.box=null;sn.a=Math.max(0,Math.min(1,sn.a+(sn.idle?-1.2:2)*dt));
+ if(q&&sn.a>0){b=q.getBoundingClientRect();n=Math.max(12,Math.ceil((b.width+6)/4)+1);while(h.length<n)h.push(h.length?h[h.length-1]:0);h.length=n;if(!sn.idle)sn.box={x:b.left-3,y:b.bottom,n:n};c.globalAlpha=sn.a;
   for(i=0;i<n;i++)h[i]+=.62*(1-h[i]/SNMAX)*dt;
   /* steep edges slide until they are soft slopes */
   o=h.slice();for(i=1;i<n-1;i++)h[i]+=((o[i-1]+o[i+1])/2-o[i])*Math.min(.9,dt*(Math.abs(o[i+1]-o[i-1])>5?26:3));
@@ -818,26 +827,36 @@ function snowDraw(dt){var c=document.getElementById('snfx').getContext('2d'),W=s
    g=c.createLinearGradient(0,b.bottom-SNMAX,0,b.bottom+2);g.addColorStop(0,'#fff');g.addColorStop(.55,pale?'#fbfdff':'#fafbfd');g.addColorStop(1,pale?'#d3dfec':'#dbe3ec');c.fillStyle=g;c.fill();if(pale){c.strokeStyle='rgba(120,148,184,.45)';c.lineWidth=1;c.stroke()}}
   if(sn.ball&&performance.now()-sn.ball.at>220)snowDrop()}
  else sn.ball=null;
+ c.globalAlpha=1;snowFloor(c,dt,pale);
  for(i=sn.bl.length-1;i>=0;i--){f=sn.bl[i];f.vy+=620*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.t+=f.vx/f.r*dt;
-  if(f.y>H-f.r){for(n=0;n<Math.min(26,f.r*1.6);n++)snowPuff(f.x+(Math.random()-.5)*f.r*2,H-f.r*Math.random(),H+4,(Math.random()-.5)*190+f.vx*.3,-50-Math.random()*150,1+Math.random()*f.r*.16);sn.bl.splice(i,1);continue}snowBall(c,f,pale)}
+  if(f.y>H-sn.fl-f.r){for(n=0;n<Math.min(70,f.r*1.6);n++)snowPuff(f.x+(Math.random()-.5)*f.r*2,H-sn.fl-f.r*Math.random(),H-sn.fl+4,(Math.random()-.5)*190+f.vx*.3,-50-Math.random()*150,1+Math.random()*Math.min(5,f.r*.16));sn.bl.splice(i,1);continue}snowBall(c,f,pale)}
  if(sn.ball)snowBall(c,sn.ball,pale);
  for(i=sn.pw.length-1;i>=0;i--){f=sn.pw[i];f.l-=dt;f.vy+=190*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.l<=0||f.y>f.b){sn.pw.splice(i,1);continue}c.globalAlpha=Math.min(1,f.l*2.5);r=f.r*big;c.drawImage(dot,f.x-r,f.y-r,r*2,r*2)}c.globalAlpha=1}
 function snowLoop(now){if(!S.snow){sn.raf=0;return}sn.raf=requestAnimationFrame(snowLoop);if(sn.last&&now-sn.last<(moving()?12:30))return;var dt=sn.last?Math.min(.1,(now-sn.last)/1000):0;sn.last=now;snowDraw(dt)}
-function snowApply(){var r=document.documentElement;if(!S.snow){delete r.dataset.snow;cancelAnimationFrame(sn.raf);sn.raf=0;sn.h=[];sn.pw=[];sn.bl=[];sn.ball=null;return}
+function snowApply(){var r=document.documentElement;if(!S.snow){delete r.dataset.snow;cancelAnimationFrame(sn.raf);sn.raf=0;sn.h=[];sn.pw=[];sn.bl=[];sn.ball=null;sn.fl=0;delete r.dataset.drift;return}
  r.dataset.snow=1;snowSize();sn.last=0;if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)snowDraw(0);else if(!sn.raf)sn.raf=requestAnimationFrame(snowLoop)}
 /* the pointer pushes the bank along: what it takes goes into the ball in front of it */
 function snowSweep(e){var b=sn.box,x0=sn.mx,y0=sn.my,x=e.clientX,y=e.clientY,i,k,px,t,py,o,got=0,dir,w,l,j,nx;sn.mx=x;sn.my=y;if(!S.snow||!b||x0===null||x===x0)return;dir=x>x0?1:-1;w=sn.ball;
  for(i=0;i<b.n;i++){px=b.x+i*4;k=Math.max(0,Math.min(x,x0)-px,px-Math.max(x,x0));if(k>18)continue;t=Math.max(0,Math.min(1,(px-x0)/(x-x0)));py=y0+(y-y0)*t;if(py<b.y-Math.max(sn.h[i],w?w.r*2:0)-8||py>b.y+8)continue;
   o=sn.h[i];l=k/18;sn.h[i]=Math.min(o,1.2+l*l*o);o-=sn.h[i];got+=o*4;if(o>4&&Math.random()<.16)snowPuff(px,b.y-o*Math.random(),b.y+3,dir*(20+Math.random()*60),-25-Math.random()*60,.8+Math.random()*1.3)}
- if(got<=0&&!w)return;if(y<b.y-SNMAX*2-10||y>b.y+14){snowDrop();return}
+ if(got<=0&&!w)return;if(y<b.y-Math.max(SNMAX*2,w?w.r*2:0)-10||y>b.y+14){snowDrop();return}
  if(w&&w.dir!==dir&&w.r>4){snowDrop();w=null}
  if(!w){if(got<6)return;w=sn.ball={x:x,y:b.y,r:1.5,a:0,t:0,q:Math.random()*6,vx:0,vy:0,at:0,dir:dir}}
- w.dir=dir;w.a+=got;w.r=Math.min(24,Math.sqrt(w.a/3.1416*.8));nx=x+dir*(w.r+3);w.t+=(nx-w.x)/Math.max(3,w.r);l=performance.now();o=Math.max(8,l-(w.at||l-16));w.vx=w.vx*.6+(nx-w.x)/o*1000*.4;w.at=l;w.x=nx;j=Math.round((nx-b.x)/4);w.y=b.y-w.r-(sn.h[j]||0)*.25;
- if(w.r>=24||nx<b.x-2||nx>b.x+(b.n-1)*4+2)snowDrop()}
+ w.dir=dir;w.a+=got;w.r=Math.sqrt(w.a/3.1416*.8);nx=x+dir*(w.r+3);w.t+=(nx-w.x)/Math.max(3,w.r);l=performance.now();o=Math.max(8,l-(w.at||l-16));w.vx=w.vx*.6+(nx-w.x)/o*1000*.4;w.at=l;w.x=nx;j=Math.round((nx-b.x)/4);w.y=b.y-w.r-(sn.h[j]||0)*.25;
+ if(nx<b.x-2||nx>b.x+(b.n-1)*4+2)snowDrop()}
 document.addEventListener('pointermove',snowSweep,{passive:true});document.addEventListener('pointerdown',function(e){sn.mx=e.clientX;sn.my=e.clientY},{passive:true});
 window.addEventListener('resize',function(){if(S.snow)snowSize()});
 document.addEventListener('input',function(e){var k=e.target.id;if(k!=='snj'&&k!=='sns')return;sn[k==='snj'?'j':'s']=+e.target.value;sv('dl_snw',{j:sn.j,s:sn.s})});
 function snowMenu(){if(!S.snow||!wide.matches)return '';function sl(id,n,a,b,v){return '<label class="n-sl n-'+id+'"><span>'+n+'</span><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="0.05" value="'+v+'"></label>'}return sl('snj','Sway',-1,1,sn.j)+sl('sns','Speed',.2,4,sn.s)}
+/* nothing typed for 8 seconds: the input fades out. A key, a click or a tap brings it back; the menu can be used without waking it */
+var IDLE=8000,idT=0;
+function idleOn(){var f=document.getElementById('find');if(document.hidden||!S.cfg||S.setup||S.view!=='log'||S.ed||S.txm||S.folding||(f&&(f.value||document.activeElement===f))){idleWake();return}sn.idle=true;document.documentElement.dataset.idle=1;snowDrop()}
+function idleWake(){sn.idle=false;delete document.documentElement.dataset.idle;clearTimeout(idT);idT=setTimeout(idleOn,IDLE)}
+document.addEventListener('keydown',function(e){if(/^(Control|Shift|Alt|Meta)$/.test(e.key))return;var was=sn.idle,q=document.getElementById('q'),t=document.activeElement;idleWake();
+ /* asleep and nothing in focus: the first letter goes into the input */
+ if(was&&q&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!=='range')){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},true);document.addEventListener('input',function(e){if(e.target.type!=='range')idleWake()},true);
+document.addEventListener('pointerdown',function(e){if(!(sn.idle&&e.target.closest&&e.target.closest('.top')))idleWake()},true);document.addEventListener('visibilitychange',idleWake);
+idleWake();
 snowApply();
 render();if(S.cfg)flush().then(load);
 })();
