@@ -246,9 +246,9 @@ html[data-thermal] .tb.g2 .n-st button,html[data-thermal] .tb.g3 .off{pointer-ev
 .txl{position:absolute;left:-10px;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;background:var(--veil,var(--bg));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .txl button{padding:1px 0;opacity:.72}.txl button:hover,.txl button:focus-visible{opacity:1}.txl button.on{opacity:1;text-decoration:underline;text-underline-offset:4px}
 html[data-thermal] .tb :is(.n-txw,.n-sl){visibility:hidden}
-/* pace and grain: thin lines with a dot, beside the texture menu */
-.n-pc{grid-area:9/7}.n-gr{grid-area:10/7}
-.n-sl{display:flex;align-items:center;gap:10px;width:100%;max-width:150px;height:15px;cursor:pointer}.n-sl span{width:3.6em}
+/* style and colour (seconds between changes), pace and grain: thin lines with a dot, beside the texture menu */
+.n-tsec{grid-area:7/7}.n-sec{grid-area:8/7}.n-pc{grid-area:9/7}.n-gr{grid-area:10/7}
+.n-sl{position:relative;display:flex;align-items:center;gap:10px;width:100%;max-width:150px;height:15px;cursor:pointer}.n-sl span{width:4.4em}.n-sl b{position:absolute;left:calc(100% + 10px);font-weight:inherit}
 .n-sl input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:15px;margin:0;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;color:inherit;cursor:pointer}
 .n-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border:0;border-radius:50%;background:currentColor}
 .n-sl input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:currentColor}
@@ -529,7 +529,7 @@ var THSET=[["Vice City neon and police lights",["#f15596","#bc344e","#1c0a12","#
 var TH={tex:'flow',tsel:'auto',rot:-1,ts:{rain:0.5,sphole:0.25,metal:0.5,glass:2},gr:0.6,pc:1,ps:{},rt:{},rv:{},sc:{blackhole:0.3,sphole:1,glow:1,metal:0.6,glass:1.5,tunnel:1},int:1,blend:'normal',speed:.05,soft:2.5,tone:'auto',pi:0,dots:true,dshift:-.5,dsize:1.15,dalpha:1.2,cyc:'random',sec:15,tsec:30,inv:false,
  tx:{l:{c1:'b',c2:'w',b2:'difference',c3:'w',b3:'difference'},d:{c1:'w',c2:'w',b2:'difference',c3:'w',b3:'difference'}},
  pals:THSET.map(function(x){return {name:x[0],mode:0,c:x[1].slice(),g:x[2],q:x[3],s:x[4]}})};
-(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot;if(c.gr>=0)TH.gr=c.gr;if(c.pc>=0)TH.pc=c.pc}})();
+(function(){var c=ld('dl_tex',null);if(c){TH.tsel=c.tsel;TH.rot=c.rot;if(c.gr>=0)TH.gr=c.gr;if(c.pc>=0)TH.pc=c.pc;if(c.ts>=5)TH.tsec=c.ts;if(c.cs>=5)TH.sec=c.cs}})();
 /* a palette is light or dark by the brightness of its map, whose middle values fill most of the screen; a g of l or d on the palette overrides that */
 function thGrp(p){if(p.g)return p.g;var i,s=0,n=0;for(i=0;i<=20;i++){var v=i/20,w=Math.exp(-Math.pow((v-.5)/.28,2)),c=thRamp(v,p.c,p.q);s+=w*(.299*c[0]+.587*c[1]+.114*c[2]);n+=w}return p.g=s/n>.56?'l':'d'}
 /* text colours for the palette on screen */
@@ -610,7 +610,7 @@ function thLogo(){var gl=th.gl,t=gl.createTexture(),im=new Image();function put(
  im.onload=function(){put();gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.activeTexture(gl.TEXTURE0);th.lg=1};im.src=THLOGO}
 
 /* which texture runs: one picked in the menu, or auto = the next one on every load and every time Auto is picked */
-function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot,gr:TH.gr,pc:TH.pc})}
+function thSave(){sv('dl_tex',{tsel:TH.tsel,rot:TH.rot,gr:TH.gr,pc:TH.pc,ts:TH.tsec,cs:TH.sec})}
 /* a texture that came with its own colours starts on them */
 function txPal(){var n=THTEX[TH.tex][4],i;if(n)for(i=0;i<TH.pals.length;i++)if(TH.pals[i].name===n){thJump(i);thTone();return}}
 /* shuffled rounds: everything shows once before anything repeats, and a new round keeps at least half a round between two showings. The round is remembered between visits */
@@ -625,11 +625,15 @@ function thStill(){th.old=null;th.mx=1;th.cb=false;th.f=0;th.ct=0;th.st=0;th.slo
 function txNext(){thStill();TH.tex=th.tn||txDraw();th.tn=txDraw()}
 function txPick(k){TH.tsel=k;if(k==='auto')txNext();else if(k!=='off'){thStill();TH.tex=k;if(thPal().s)thJump(thPick());txPal()}thSave();S.txm=false;render(true);if(th.gl&&mapOn())thDraw(true);if(th.onpi)th.onpi()}
 if(!THTEX[TH.tsel]&&TH.tsel!=='off')TH.tsel='auto';thJump(thPick());if(TH.tsel==='auto')txNext();else if(TH.tsel!=='off'){TH.tex=TH.tsel;txPal()}thSave();
-function txMenu(){function sl(k,n,mx){return '<label class="n-sl n-'+k+'"><span>'+n+'</span><input type="range" id="'+k+'" min="0" max="'+mx+'" step="0.05" value="'+TH[k]+'"></label>'}
+function txMenu(){function sec(k,n){return '<label class="n-sl n-'+k+'"><span>'+n+'</span><input type="range" id="'+k+'" min="5" max="60" step="1" value="'+TH[k]+'"><b>'+TH[k]+'s</b></label>'}
+ function sl(k,n,mx){return '<label class="n-sl n-'+k+'"><span>'+n+'</span><input type="range" id="'+k+'" min="0" max="'+mx+'" step="0.05" value="'+TH[k]+'"></label>'}
  function b(k,n){return '<button data-txp="'+k+'" class="'+(TH.tsel===k?'on':'')+'">'+n+'</button>'}
- return '<div class="n-txw"><button id="txb" aria-expanded="'+!!S.txm+'">'+(TH.tsel==='auto'?'Auto':TH.tsel==='off'?'Map off':THTEX[TH.tsel][0])+'</button>'+(S.txm?'<div class="txl">'+b('off','Off')+b('auto','Auto')+Object.keys(THTEX).map(function(k){return b(k,THTEX[k][0])}).join('')+'</div>':'')+'</div>'+(TH.tsel==='off'?'':sl('pc','Pace',3)+sl('gr','Grain',2))}
+ return '<div class="n-txw"><button id="txb" aria-expanded="'+!!S.txm+'">'+(TH.tsel==='auto'?'Auto':TH.tsel==='off'?'Map off':THTEX[TH.tsel][0])+'</button>'+(S.txm?'<div class="txl">'+b('off','Off')+b('auto','Auto')+Object.keys(THTEX).map(function(k){return b(k,THTEX[k][0])}).join('')+'</div>':'')+'</div>'+(TH.tsel==='off'?'':(TH.tsel==='auto'?sec('tsec','Style'):'')+(S.thermal?sec('sec','Colour'):'')+sl('pc','Pace',3)+sl('gr','Grain',2))}
 /* pace (times each texture's own; 0 stands still) and grain: one setting for every texture, kept on this computer */
-document.addEventListener('input',function(e){var k=e.target.id;if(k!=='gr'&&k!=='pc')return;TH[k]=+e.target.value;thSave();if(th.gl&&mapOn())thDraw(true)});
+document.addEventListener('input',function(e){var k=e.target.id,v=+e.target.value;
+ /* seconds between changes: a shorter time brings one change, not several in a row */
+ if(k==='tsec'||k==='sec'){if(TH.tsel!=='auto')th.ct*=v/TH.sec;TH[k]=v;e.target.nextElementSibling.textContent=v+'s';th.st=Math.min(th.st,TH.tsec);th.ct=Math.min(th.ct,TH.sec);thSave();return}
+ if(k!=='gr'&&k!=='pc')return;TH[k]=v;thSave();if(th.gl&&mapOn())thDraw(true)});
 document.addEventListener('click',function(e){var p=e.target.closest('[data-txp]');if(p){txPick(p.dataset.txp);return}
  if(e.target.closest('#txb')){S.txm=!S.txm;render(true)}else if(S.txm){S.txm=false;[].forEach.call(document.querySelectorAll('.txl'),function(x){x.remove()})}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.txm){S.txm=false;render(true)}});
