@@ -253,9 +253,16 @@ html[data-thermal] .tb :is(.n-txw,.n-sl){visibility:hidden}
 .n-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border:0;border-radius:50%;background:currentColor}
 .n-sl input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:currentColor}
 .n-sl input:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+/* snow: falls behind the text and piles up on the input line, which gets room for it */
+#snfx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:none}
+html[data-snow] #snfx{display:block}
+html[data-snow] .B .fld textarea{padding-bottom:36px}html[data-snow] .B .fld{border-color:transparent}
+.pc .top .n-sn{grid-area:8/9;justify-self:end;white-space:nowrap}
+.B:not(.pc) .n-sn{grid-area:3/1}
 </style></head><body>
 <canvas id="thfx" aria-hidden="true"></canvas>
 <canvas id="bgfx" aria-hidden="true"></canvas>
+<canvas id="snfx" aria-hidden="true"></canvas>
 <div class="B" id="app"></div>
 <script>
 (function(){
@@ -264,7 +271,7 @@ function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 /* v1.20: Dots 2 is the start for everyone, once */
 var DOT=ld('dl_dot',0)?ld('dl_bg',2):2;sv('dl_dot',1);sv('dl_bg',DOT);
-var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:DOT,rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),edits:ld('dl_edits',[]),ed:null,edTags:[],keys:[],sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),find:'',ph:''};
+var S={cfg:ld('dl_cfg',null),th:ld('dl_th','grey'),lines:ld('dl_ln',false),bg:DOT,rows:ld('dl_cache',[]),pend:ld('dl_pend',[]),edits:ld('dl_edits',[]),ed:null,edTags:[],keys:[],sel:{},draft:'',st:'',err:'',busy:false,view:'log',diary:ld('dl_diary',true),snow:ld('dl_snow',true),find:'',ph:''};
 var wide=window.matchMedia('(min-width:641px)'),fine=window.matchMedia('(hover:hover) and (pointer:fine)');
 /* moving backgrounds are for computers: a wide window and a mouse, so a phone held sideways stays plain too */
 function moving(){return wide.matches&&fine.matches}
@@ -398,7 +405,7 @@ function render(keep){
  if(!S.cfg||S.setup){app.innerHTML=setupView();return}
  var stt=S.st==='loading'?'syncing…':(S.st==='offline'?'offline'+(S.err?' · '+S.err:''):(S.pend.length+S.edits.length?S.pend.length+S.edits.length+' pending':'synced'));
  function mi(cls,on,attr,label){return '<button class="'+cls+' '+(on?'sel':'off')+'" '+attr+'>'+label+'</button>'}
- var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.22</div>'+(wide.matches?mi('n-log',S.view==='log','data-vw="log"','Logging'):'')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+(wide.matches?mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off')):'')+mi('n-dy',S.diary&&(wide.matches||S.view==='log'),'id="dy"','Log '+(S.diary?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
+ var o='<div class="top lab"><div class="logo">Daily log</div><div class="ver">v1.23</div>'+(wide.matches?mi('n-log',S.view==='log','data-vw="log"','Logging'):'')+mi('n-graph',S.view==='graph','data-vw="graph"','Graph')+['light','grey','dark'].map(function(t){return mi('n-'+t,S.th===t,'data-th="'+t+'"',t)}).join('')+(moving()?mi('n-thm',S.thermal,'id="thm"','Thermal'+(S.thermal&&th.err?' · lỗi: '+esc(th.err):'')):'')+(moving()?txMenu():'')+(wide.matches?mi('n-ln',S.lines,'id="ln"','Line '+(S.lines?'on':'off')):'')+mi('n-dy',S.diary&&(wide.matches||S.view==='log'),'id="dy"','Log '+(S.diary?'on':'off'))+mi('n-sn',S.snow,'id="sn"','Snow '+(S.snow?'on':'off'))+(moving()?[1,2]:[]).map(function(n){return mi('n-d'+n,(S.bg===2?2:1)===n,'data-bg="'+n+'"','Dots '+n+'<span class="nt">'+(n===1?'auto':'mouse')+'</span>')}).join('')+'<div class="n-st"><button id="rl">'+esc(stt)+'</button>'+(S.st==='offline'?'<button id="setup">Connection</button>':'')+'</div></div>';
  if(thOn())o+=['g2','g3'].map(function(g){return o.replace('class="top lab"','class="top lab tb '+g+'"')}).join('');
  if(S.view==='graph'){o+='<div class="gv"><div class="cap" id="gcap" aria-live="polite"></div><canvas id="gc" aria-label="Tag graph"></canvas><aside class="lg lab" aria-label="Legend"><div><i></i>Tag (bigger = more logs)</div><div><i class="s"></i>Log</div><div><i class="l"></i>Log has this tag</div></aside></div>'}else{
  o+='<div class="inw"><div class="srch"><input type="search" id="find" placeholder="search" aria-label="Search log" autocomplete="off" value="'+esc(S.find)+'">'+(wide.matches?'<span class="k">'+(MAC?'⌘':'ctrl')+' F</span>':'')+'</div><div class="inb"><div class="fld"><textarea id="q" rows="1" enterkeyhint="send" placeholder="'+S.ph.replace('\n','&#10;')+'" maxlength="2000">'+esc(S.draft)+'</textarea><div class="ent"><button id="add">Enter ↵ to save</button></div></div><div class="cl hint" id="hint">'+hintRow()+'</div><div class="cl">'+
@@ -502,12 +509,13 @@ document.addEventListener('click',function(e){if(document.getElementById('app').
  if(e.target.closest('a'))return;
  var sg=e.target.closest('[data-sg]');if(sg){var n=sg.dataset.sg;if(S.last)toggleLast(n);else{if(S.sel[n])delete S.sel[n];else if(hashTags(S.draft).indexOf(n)<0)S.sel[n]=1;render(true)}return}
  if(e.target.closest('#done')){S.last=null;render(true);return}
- var t=e.target.closest('[data-vw],[data-th],[data-sel],[data-et],[data-tg],[data-done],#add,#ln,#dy,#thm,#rl,#setup,#sgo,[data-bg]');if(!t)return;
+ var t=e.target.closest('[data-vw],[data-th],[data-sel],[data-et],[data-tg],[data-done],#add,#ln,#sn,#dy,#thm,#rl,#setup,#sgo,[data-bg]');if(!t)return;
  if(t.hasAttribute('data-et')){if(t.classList.contains('tx')&&(!isPc()||String(window.getSelection())))return;var r=S.keys[+t.dataset.et];if(!r)return;var was=S.ed;closeEdit();if(was!==r.k){S.ed=r.k;S.edTags=r.tags.slice()}render();return}
  if(t.hasAttribute('data-tg')){var tg=t.getAttribute('data-tg'),k=S.edTags.indexOf(tg);if(k<0)S.edTags.push(tg);else S.edTags.splice(k,1);render();return}
  if(t.hasAttribute('data-done')){closeEdit();render();return}
  if(t.dataset.vw){closeEdit();S.view=!wide.matches&&S.view==='graph'?'log':t.dataset.vw;render();return}
  if(t.id==='add'){save();return}
+ if(t.id==='sn'){S.snow=!S.snow;sv('dl_snow',S.snow);snowApply();render();return}
  if(t.id==='ln'){S.lines=!S.lines;sv('dl_ln',S.lines);render();return}
  if(t.id==='dy'){if(!wide.matches&&S.view==='graph'){S.view='log';if(S.diary){render();return}}toggleLog();return}
  if(t.id==='thm'){S.thermal=!S.thermal;if(S.thermal&&TH.tsel==='off'){TH.tsel='auto';txNext();thSave();if(th.onpi)th.onpi()}sv('dl_thermal',S.thermal);render();return}
@@ -754,6 +762,38 @@ function thDotInfo(){if(!thOn()||!TH.dots||!th.fv||!th.gl)return null;var cu=thC
  function loop(now){if(!moving()){on=false;c.clearRect(0,0,W,H);return}if(now-last>(isPc()?14:45)){last=now;draw(still&&S.bg!==2?0:now)}requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
 })();
+/* snow, after the holiday snow in Claude: small slow flakes that fade towards the bottom, a bank that grows on the input line,
+   and a pointer passing over the bank sweeps it off as powder. sn.h = height of the bank every 4px */
+var sn={raf:0,last:0,W:0,H:0,f:[],h:[],pw:[],box:null,mx:null,my:0,ph:[Math.random()*9,Math.random()*9,Math.random()*9]},SNMAX=30;
+function snowSize(){var c=document.getElementById('snfx'),d=Math.min(2,window.devicePixelRatio||1),W=window.innerWidth,H=window.innerHeight,n,i;c.width=Math.round(W*d);c.height=Math.round(H*d);c.getContext('2d').setTransform(d,0,0,d,0,0);sn.W=W;sn.H=H;
+ n=Math.min(190,Math.round(W*H/6300));while(sn.f.length<n)sn.f.push(snowFlake(Math.random()*H));sn.f.length=n;
+ for(i=0;i<n;i++)if(sn.f[i].x>W)sn.f[i].x=Math.random()*W}
+function snowFlake(y){var z=Math.random(),a=[],i;for(i=0;i<5;i++)a.push(.55+Math.random()*.75);return {x:Math.random()*sn.W,y:y,r:.9+z*1.1,v:16+z*16,a:.5+z*.45,s:3+Math.random()*6,p:Math.random()*6.3,t:Math.random()*6.3,w:(Math.random()-.5)*1.6,k:a}}
+/* the outline of the bank: uneven like real snow, rounded off at both ends */
+function snowTop(i,n){var x=i*4,e=Math.min(i,n-1-i)*4/20,q=sn.ph;return sn.h[i]*(.84+.07*Math.sin(x*.021+q[0])+.05*Math.sin(x*.047+q[1])+.04*Math.sin(x*.11+q[2]))*(e<1?Math.sqrt(e*(2-e)):1)}
+function snowInk(){if(thOn())return ['#fff','#f4f4f4',''];return S.th==='dark'?['#e6e6e6','#e8e8e8','']:S.th==='light'?['#8d949c','#e3e7ec','rgba(70,80,95,.28)']:['#868b92','#f7f7f8','rgba(70,80,95,.16)']}
+function snowGrain(c){if(sn.g)return sn.g;var t=document.createElement('canvas'),x=t.getContext('2d'),d,i;t.width=t.height=96;d=x.createImageData(96,96);for(i=0;i<d.data.length;i+=4){d.data[i]=90;d.data[i+1]=95;d.data[i+2]=115;d.data[i+3]=Math.random()*34}x.putImageData(d,0,0);return sn.g=c.createPattern(t,'repeat')}
+function snowDraw(dt){var c=document.getElementById('snfx').getContext('2d'),W=sn.W,H=sn.H,ink=snowInk(),i,j,f,n,b,q=document.querySelector('#app .fld'),a,r;
+ c.clearRect(0,0,W,H);c.fillStyle=ink[0];
+ for(i=0;i<sn.f.length;i++){f=sn.f[i];f.y+=f.v*dt;f.t+=f.w*dt;f.p+=dt*.7;if(f.y>H*.96)f=sn.f[i]=snowFlake(-6);
+  c.globalAlpha=f.a*Math.max(0,Math.min(1,f.y/70))*Math.max(0,Math.min(1,(H*.96-f.y)/(H*.34)));c.beginPath();
+  for(j=0;j<5;j++){r=f.r*f.k[j];a=f.t+j*1.2566;c.lineTo(f.x+Math.sin(f.p)*f.s+Math.cos(a)*r,f.y+Math.sin(a)*r)}c.fill()}
+ c.globalAlpha=1;sn.box=null;
+ if(q){b=q.getBoundingClientRect();n=Math.max(12,Math.ceil((b.width+6)/4)+1);while(sn.h.length<n)sn.h.push(sn.h.length?sn.h[sn.h.length-1]:0);sn.h.length=n;sn.box={x:b.left-3,y:b.bottom,n:n};
+  for(i=0;i<n;i++)sn.h[i]+=.62*(1-sn.h[i]/SNMAX)*dt;
+  if(b.bottom>0&&b.bottom<H+SNMAX){c.beginPath();for(i=0;i<n;i++)c.lineTo(b.left-3+(i===1?.6:i===n-2?(n-1)*4-.6:i*4),b.bottom-snowTop(i,n));
+   for(i=n-1;i>=0;i--)c.lineTo(b.left-3+i*4,b.bottom+Math.min(2,sn.h[i]*.2)*(.6+.4*Math.sin(i*.13+sn.ph[1])));c.closePath();
+   c.fillStyle=ink[1];c.fill();if(ink[2]){c.strokeStyle=ink[2];c.lineWidth=1;c.stroke()}c.save();c.translate(b.left%96,b.bottom);c.fillStyle=snowGrain(c);c.fill();c.restore()}}
+ c.fillStyle=ink[1];for(i=sn.pw.length-1;i>=0;i--){f=sn.pw[i];f.l-=dt;f.vy+=170*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.l<=0||f.y>f.b){sn.pw.splice(i,1);continue}c.globalAlpha=Math.min(1,f.l*2.5);c.beginPath();c.arc(f.x,f.y,f.r,0,6.3);c.fill()}c.globalAlpha=1}
+function snowLoop(now){if(!S.snow){sn.raf=0;return}sn.raf=requestAnimationFrame(snowLoop);if(sn.last&&now-sn.last<(moving()?13:30))return;var dt=sn.last?Math.min(.1,(now-sn.last)/1000):0;sn.last=now;snowDraw(dt)}
+function snowApply(){var r=document.documentElement;if(!S.snow){delete r.dataset.snow;cancelAnimationFrame(sn.raf);sn.raf=0;sn.h=[];sn.pw=[];return}
+ r.dataset.snow=1;snowSize();sn.last=0;if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)snowDraw(0);else if(!sn.raf)sn.raf=requestAnimationFrame(snowLoop)}
+function snowSweep(e){var b=sn.box,x0=sn.mx,y0=sn.my,x=e.clientX,y=e.clientY,i,k,px,t,py,o,dir;sn.mx=x;sn.my=y;if(!S.snow||!b||x0===null)return;dir=Math.max(-90,Math.min(90,(x-x0)*4));
+ for(i=0;i<b.n;i++){px=b.x+i*4;k=Math.max(0,Math.min(x,x0)-px,px-Math.max(x,x0));if(k>22)continue;t=x===x0?1:Math.max(0,Math.min(1,(px-x0)/(x-x0)));py=y0+(y-y0)*t;if(py<b.y-sn.h[i]-8||py>b.y+8)continue;
+  o=sn.h[i];sn.h[i]=Math.min(o,1.5+(k/22)*(k/22)*o);if(o-sn.h[i]>1.5&&sn.pw.length<170&&Math.random()<.5)sn.pw.push({x:px,y:b.y-o*Math.random(),b:b.y+3,vx:dir*(.4+Math.random()*.8)+(Math.random()-.5)*40,vy:-25-Math.random()*75,r:.7+Math.random()*1.9,l:.7+Math.random()*.6})}}
+document.addEventListener('pointermove',snowSweep,{passive:true});document.addEventListener('pointerdown',function(e){sn.mx=e.clientX;sn.my=e.clientY},{passive:true});
+window.addEventListener('resize',function(){if(S.snow)snowSize()});
+snowApply();
 render();if(S.cfg)flush().then(load);
 })();
 </script></body></html>
