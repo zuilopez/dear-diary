@@ -68,6 +68,6 @@ Nhật ký công việc tối giản: nhập free-text nhanh, gắn tag, xem the
 - Pace chung: thanh Pace trên menu web, ngay trên Grain (`TH.pc`, 0 đến 3, 1 là chuẩn, 0 đứng yên), nhân với pace riêng của từng texture (`TH.ts`), nhớ trên máy.
 - Nhịp tự đổi (v1.22, Luiz yêu cầu 25/12): thanh Style (`TH.tsec`, chỉ hiện khi Auto) và Colour (`TH.sec`, chỉ hiện khi Thermal bật) trên menu web, trên Pace; 5 đến 60 giây, mặc định 30 và 15, nhớ trên máy (`dl_tex.ts`, `dl_tex.cs`). Đã bỏ khỏi bảng chỉnh demo.
 - Radio waves chỉ có một bản (lên xuống). Luiz đã thử rồi bỏ cả Radio wide (ngang) lẫn Radio round (tròn) ngày 24/12, đừng đưa lại.
-- v1.22 (chờ Luiz bảo "lên"): web, Log on thì ô nhập và log lên sát trần (không còn margin 90px); search dời sang góc TRÊN PHẢI, vẫn ẩn, hiện khi Ctrl F hoặc rê chuột vào góc đó (thay mọi chỗ ghi "góc trên trái" / "cột 1" ở trên).
+- v1.22 (lên app 25/12/2026): web, Log on thì ô nhập và log lên sát trần (không còn margin 90px); search dời sang góc TRÊN PHẢI, vẫn ẩn, hiện khi Ctrl F hoặc rê chuột vào góc đó (thay mọi chỗ ghi "góc trên trái" / "cột 1" ở trên).
 - HẠT VỤN: trong shader luôn viết `i=floor(p+U); f=p-i`, KHÔNG dùng `fract(p)` cạnh `floor(p)`: card NVIDIA làm tròn hai hàm lệch nhau, ra các điểm ảnh lẻ, mở càng lâu càng nhiều (đo trên RTX 5090: 76 hạt xuống 0). Máy ảo của Claude không hiện lỗi này.
 - Demo: `python3 tools/build_demo.py OUT` dựng cả demo web (có bảng chỉnh `tools/panel.js`) lẫn demo mobile từ chính `index.html`. Sửa app rồi dựng lại, đừng sửa tay trong demo.
